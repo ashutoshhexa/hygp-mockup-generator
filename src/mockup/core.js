@@ -1102,7 +1102,10 @@
         if (op.role === 'plastic' && Lt.plasticTints) {
           const finish = opts.finishBySlot?.[op.slot] || 'silver';
           const tint = Lt.plasticTints[finish];
-          if (tint) col = col.map((channel, i) => channel * tint[i] / 255);
+          if (tint) {
+            const gain = Lt.plasticTintGain ?? 1;
+            col = col.map((channel, i) => channel * tint[i] * gain / 255);
+          }
         }
         if (op.role === 'thread' && Lt.threadColor) col = Lt.threadColor;
         if (mode === 'mask') col = op.role === 'metal' ? [250, 200, 30] : op.role === 'thread' ? [230, 60, 230] : [255, 255, 255];

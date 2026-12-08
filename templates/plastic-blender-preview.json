@@ -1,7 +1,7 @@
 {
   "id": "plastic-blender-preview",
   "name": "Plastic collar studio preview",
-  "base": "poc/templates/plastic-blender-preview/photo-metal-weave-3000.png",
+  "base": "poc/templates/plastic-blender-preview/photo-metal-color-3000.png",
   "width": 3000,
   "height": 3000,
   "renderScale": 1,
@@ -17,6 +17,7 @@
     "uTileOffset": 1,
     "shading": "white-to-black reference",
     "missingWebUVs": 4777,
+    "webbingColorReference": "single-collar-pair-angled",
     "buckleBadge": {
       "psd": "plastic-editable.psd",
       "layer": "HYGP buckle badge"
@@ -38,21 +39,22 @@
     }
   },
   "layered": {
-    "below": "poc/templates/plastic-blender-preview/below-metal-weave-3000.png",
-    "bin": "poc/templates/plastic-blender-preview/layers-metal-weave-3000.bin",
+    "below": "poc/templates/plastic-blender-preview/below-metal-color-3000.png",
+    "bin": "poc/templates/plastic-blender-preview/layers-metal-color-3000.bin",
     "binBytes": 29707754,
     "plasticTints": {
       "gold": [
-        241,
-        189,
-        115
+        255,
+        235,
+        168
       ],
       "rosegold": [
-        239,
-        174,
-        162
+        255,
+        225,
+        209
       ]
     },
+    "plasticTintGain": 1.12,
     "finishRamps": {
       "gold": [
         [
