@@ -150,9 +150,9 @@ other two finishes fill the side slots in a fixed order.
 
 ## Blender Plastic Collar view
 
-Start Studio with `npm run studio` and open `/single-collar?view=plastic`. The view renders at 3000 ? 3000 from [the plastic template](templates/plastic-blender-preview.json). The print follows the mesh UVs, while baked fabric lighting carries the weave from the Blender normal map. Print changes and scale controls leave that weave anchored to the collar. The buckle and adjuster use plastic shading and the D-ring uses the existing metal finish ramps.
+Start Studio with `npm run studio` and open `/single-collar?view=plastic`. The view renders at 3000 × 3000 from [the plastic template](templates/plastic-blender-preview.json). The print follows the mesh UVs. The PSD's thread shading stays anchored to the collar through print and scale changes. The buckle and adjuster use plastic shading and the D-ring uses the existing metal finish ramps.
 
-Build this view in the sibling `research-ps` repo. Its README covers normal map settings, the Blender pass export, packaging, and the Node/Chromium checks. The build reads the **HYGP buckle badge** layer from `poc/templates/plastic-blender-preview/plastic-editable.psd` or its freshly generated equivalent. The PSD has the same 3000 px camera and an editable front-strip Smart Object. The template's full-webbing print mapping uses the Blender passes. Copy the generated template, its three referenced assets, and the PSD into their matching paths here. The Vercel build picks up the runtime assets from the template.
+Build this view in the sibling `research-ps` repo. The build reads the **HYGP buckle badge** and the three **Webbing weave** layers from `poc/templates/plastic-blender-preview/plastic-editable.psd` or its freshly generated equivalent. The PSD has the same 3000 px camera and an editable front-strip Smart Object. The template's full-webbing print mapping uses the Blender passes, with the weave applied over the selected print. Copy the generated template, its three referenced assets, and the PSD into their matching paths here. The Vercel build picks up the runtime assets from the template.
 
 ## Importing a layered PSD (preferred)
 
