@@ -181,7 +181,7 @@
   // key order of these maps follows network timing; sort so equal inputs give equal keys
   const sorted = (obj) => Object.entries(obj || {}).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0));
 
-  async function renderPlanNow(plan, template, patternFile, { mode = 'final', scale } = {}) {
+  async function renderPlanNow(plan, template, patternFile, { mode = 'final', scale, plasticFinishVersion } = {}) {
     scale = template.layered ? 1 : scale || previewScale(template);
     const W = Math.round(template.width * scale);
     const H = Math.round(template.height * scale);
@@ -215,12 +215,12 @@
     }
     const id = nextId++;
     // everything except the engraving: when this is unchanged the worker reuses its last stage
-    const stageKey = template.layered && mode !== 'mask' ? JSON.stringify([template.id, baseKey, belowKey, binKey, sorted(plateKeys), patternKey, sorted(patternKeys), bgKey, sorted(plan.finishBySlot), mode, plan.patternScale, sorted(plan.patternScaleBySlot)]) : null;
+    const stageKey = template.layered && mode !== 'mask' ? JSON.stringify([template.id, baseKey, belowKey, binKey, sorted(plateKeys), patternKey, sorted(patternKeys), bgKey, sorted(plan.finishBySlot), plasticFinishVersion, mode, plan.patternScale, sorted(plan.patternScaleBySlot)]) : null;
     return new Promise((resolve, reject) => {
       pending.set(id, { resolve, reject });
       worker.postMessage({
         type: 'render', id, template, baseKey, belowKey, binKey, plateKeys, patternKey, patternKeys, bgKey, engravingKeys,
-        finishBySlot: plan.finishBySlot, mode, patternScale: plan.patternScale, patternScaleBySlot: plan.patternScaleBySlot, stageKey,
+        finishBySlot: plan.finishBySlot, plasticFinishVersion, mode, patternScale: plan.patternScale, patternScaleBySlot: plan.patternScaleBySlot, stageKey,
       });
     });
   }

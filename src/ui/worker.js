@@ -44,6 +44,7 @@ self.onmessage = (event) => {
         patternBySlot,
         background: get(msg.bgKey),
         finishBySlot: msg.finishBySlot,
+        plasticFinishVersion: msg.plasticFinishVersion,
         engravingBySlot,
         mode: msg.mode,
         patternScale: msg.patternScale,

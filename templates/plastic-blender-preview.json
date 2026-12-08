@@ -3897,6 +3897,38 @@
         ]
       ]
     },
+    "plasticFinishVersions": [
+      {
+        "id": "lightest",
+        "label": "Lightest",
+        "adjustment": 0.2
+      },
+      {
+        "id": "lighter",
+        "label": "Lighter",
+        "adjustment": 0.12
+      },
+      {
+        "id": "light",
+        "label": "Light",
+        "adjustment": 0.06
+      },
+      {
+        "id": "current",
+        "label": "Current",
+        "adjustment": 0
+      },
+      {
+        "id": "deeper",
+        "label": "Deeper",
+        "adjustment": -0.06
+      },
+      {
+        "id": "darkest",
+        "label": "Darkest",
+        "adjustment": -0.12
+      }
+    ],
     "finishRamps": {
       "silver": [
         [

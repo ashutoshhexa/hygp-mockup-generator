@@ -18,6 +18,15 @@
   const icon = (svg) => { const s = document.createElement('span'); s.className = 'ico'; s.innerHTML = svg; return s; };
 
   const FIN_LABEL = { gold: 'Gold', rosegold: 'Rose gold', silver: 'Silver' };
+  const PLASTIC_VERSION_KEY = 'hygp.plasticFinishVersions';
+  function loadPlasticVersions() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PLASTIC_VERSION_KEY) || '{}');
+      return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+    } catch {
+      return {};
+    }
+  }
   const ICONS = {
     search: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m13.2 13.2 3.6 3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
     refresh: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 8A6 6 0 0 0 4.6 6.3M4.5 12a6 6 0 0 0 10.9 1.7M15.8 3.6v4.6h-4.6M4.2 16.4v-4.6h4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -45,6 +54,7 @@
     fonts: [], phoneFont: 'Roboto', presets: [], backgroundFiles: [], lifestyle: [], localPatterns: [],
     collections: [], collection: null, patternsBy: new Map(), search: '', loadingPatterns: false, patternError: '',
     applyTo: 'all', // 'all' | collar index: what pattern clicks and the size slider change
+    plasticFinishVersions: loadPlasticVersions(),
     openFonts: new Set(), // collar indexes whose lettering grid is open
   };
   const patternLabels = new Map();
@@ -162,7 +172,11 @@
     setBusy(true, firstDone ? 'Updating photo…' : 'Loading photo… the first time takes a moment');
     try {
       const plan = MockupPlan.planFrame(state.frame, state.template, state.decision, state.sideOrder);
-      const r = await RenderClient.renderPlan(plan, state.template, state.decision.patternFile, { mode: 'final' });
+      const plasticFinishVersion = currentPlasticVersion(state.decision.listing.centerColor);
+      const r = await RenderClient.renderPlan(plan, state.template, state.decision.patternFile, {
+        mode: 'final',
+        plasticFinishVersion: plasticFinishVersion?.id,
+      });
       if (r) {
         const c = $('#photo');
         if (c.width !== r.image.width) c.width = r.image.width;
@@ -600,7 +614,7 @@
       const help = layered?.plasticTints || layered?.plasticFinishRamps
         ? 'Pick a color for the plastic buckle, adjuster, and metal D-ring. White pairs with a silver D-ring.'
         : 'Pick the buckle and hardware color.';
-      $('#finishBody').replaceChildren(...[el('p', { class: 'help' }, help), options, shadePicker()].filter(Boolean));
+      $('#finishBody').replaceChildren(...[el('p', { class: 'help' }, help), options, shadePicker(), plasticVersionPicker()].filter(Boolean));
       return;
     }
     $('#finishBody').replaceChildren(
@@ -638,6 +652,51 @@
       },
     }, opts.map((o) => el('option', { value: o.label, selected: o.file === cur }, o.label)));
     return el('label', { class: 'shade-row' }, el('i', { class: 'metal rosegold' }), el('span', {}, 'Rose gold shade'), select);
+  }
+
+  function plasticVersions() {
+    return state.template?.layered?.plasticFinishVersions || [];
+  }
+  function currentPlasticVersion(finish) {
+    const versions = plasticVersions();
+    return versions.find((version) => version.id === state.plasticFinishVersions[finish])
+      || versions.find((version) => version.adjustment === 0)
+      || null;
+  }
+  function versionColor(finish, version) {
+    const ramp = state.template.layered.plasticFinishRamps?.[finish];
+    if (!ramp) return '#fff';
+    const color = ramp[185];
+    return `rgb(${color.map((channel) => Math.round(version.adjustment >= 0
+      ? channel + (255 - channel) * version.adjustment
+      : channel * (1 + version.adjustment))).join(' ')})`;
+  }
+  function plasticVersionPicker() {
+    const versions = plasticVersions();
+    const finish = state.decision.listing.centerColor;
+    if (!versions.length || !state.template.layered.plasticFinishRamps?.[finish]) return null;
+    const selected = currentPlasticVersion(finish);
+    const options = el('div', { class: 'plastic-version-grid', role: 'radiogroup', 'aria-label': `${FIN_LABEL[finish]} plastic shade, lightest to darkest` },
+      versions.map((version, index) => el('button', {
+        class: `plastic-version ${version.id === selected?.id ? 'on' : ''}`,
+        type: 'button',
+        role: 'radio',
+        'aria-checked': String(version.id === selected?.id),
+        'aria-label': `Option ${index + 1}, ${version.label}`,
+        onclick: () => {
+          state.plasticFinishVersions[finish] = version.id;
+          try { localStorage.setItem(PLASTIC_VERSION_KEY, JSON.stringify(state.plasticFinishVersions)); } catch { /* private window */ }
+          renderFinish();
+          render();
+        },
+      },
+      el('span', { class: 'plastic-version-swatch', style: `background-color:${versionColor(finish, version)}` }),
+      el('strong', {}, `Option ${index + 1}`),
+      el('small', {}, version.label))));
+    return el('section', { class: 'plastic-version-picker', 'aria-label': 'Plastic finish approval options' },
+      el('p', { class: 'label' }, 'Plastic shade options · light to dark'),
+      el('p', { class: 'help' }, 'Preview-only variations for approval. They do not change the saved production colors.'),
+      options);
   }
 
   /* ---------------- 3. names ---------------- */

@@ -1034,6 +1034,21 @@
     const Mfin = ramps ? new Uint8Array(RW * RH) : null;
     const plasticRamps = mode !== 'mask' ? Lt.plasticFinishRamps : null;
     const plasticRampNames = plasticRamps ? Object.keys(plasticRamps) : [];
+    const plasticVersionId = opts.plasticFinishVersion;
+    const plasticVersion = plasticVersionId == null
+      ? null
+      : (Lt.plasticFinishVersions || []).find((version) => version.id === plasticVersionId);
+    if (plasticVersionId != null && !plasticVersion) throw new Error(`Unknown plastic finish version: ${plasticVersionId}`);
+    if (plasticVersion && (!Number.isFinite(plasticVersion.adjustment) || plasticVersion.adjustment < -1 || plasticVersion.adjustment > 1)) {
+      throw new Error(`Invalid plastic finish adjustment: ${plasticVersionId}`);
+    }
+    const plasticVersionRamps = plasticVersion && plasticRamps
+      ? Object.fromEntries(plasticRampNames.map((name) => [name, plasticRamps[name].map((rgb) => rgb.map((channel) => (
+        plasticVersion.adjustment >= 0
+          ? channel + (255 - channel) * plasticVersion.adjustment
+          : channel * (1 + plasticVersion.adjustment)
+      )))]))
+      : plasticRamps;
     const Pcov = plasticRamps ? new Float32Array(RW * RH) : null;
     const Pfin = plasticRamps ? new Uint8Array(RW * RH) : null;
     const cover = (op, A, opac, finIdx) => {
@@ -1279,7 +1294,7 @@
     }
     if (Pcov) {
       for (let k = 0; k < Pcov.length; k++) {
-        if (Pcov[k] > 0) applyFinish(k, luminance(k), Pcov[k], plasticRamps[plasticRampNames[Pfin[k]]]);
+        if (Pcov[k] > 0) applyFinish(k, luminance(k), Pcov[k], plasticVersionRamps[plasticRampNames[Pfin[k]]]);
       }
     }
 
