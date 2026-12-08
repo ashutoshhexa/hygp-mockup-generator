@@ -1032,13 +1032,23 @@
     const rampNames = ramps ? Object.keys(ramps) : [];
     const Mcov = ramps ? new Float32Array(RW * RH) : null;
     const Mfin = ramps ? new Uint8Array(RW * RH) : null;
+    const plasticRamps = mode !== 'mask' ? Lt.plasticFinishRamps : null;
+    const plasticRampNames = plasticRamps ? Object.keys(plasticRamps) : [];
+    const Pcov = plasticRamps ? new Float32Array(RW * RH) : null;
+    const Pfin = plasticRamps ? new Uint8Array(RW * RH) : null;
     const cover = (op, A, opac, finIdx) => {
-      if (!Mcov) return;
+      if (!Mcov && !Pcov) return;
       const metal = op.role === 'metal';
+      const plastic = op.role === 'plastic';
       each(op.alpha, (k, i) => {
         const a = (A[i] / 255) * opac;
         if (a <= 0) return;
-        if (metal) { Mcov[k] += (1 - Mcov[k]) * a; Mfin[k] = finIdx; } else Mcov[k] *= 1 - a;
+        if (Mcov) {
+          if (metal) { Mcov[k] += (1 - Mcov[k]) * a; Mfin[k] = finIdx; } else Mcov[k] *= 1 - a;
+        }
+        if (Pcov) {
+          if (plastic) { Pcov[k] += (1 - Pcov[k]) * a; Pfin[k] = finIdx; } else Pcov[k] *= 1 - a;
+        }
       });
     };
 
@@ -1099,9 +1109,10 @@
           if (ramps) finIdx = Math.max(0, rampNames.indexOf(fin)); // keep the neutral PSD fill
           else col = (Lt.finishes && Lt.finishes[fin]) || col;
         }
-        if (op.role === 'plastic' && Lt.plasticTints) {
+        if (op.role === 'plastic' && (plasticRamps || Lt.plasticTints)) {
           const finish = opts.finishBySlot?.[op.slot] || 'silver';
-          const tint = Lt.plasticTints[finish];
+          if (plasticRamps) finIdx = Math.max(0, plasticRampNames.indexOf(finish));
+          const tint = !plasticRamps && Lt.plasticTints?.[finish];
           if (tint) {
             const gain = Lt.plasticTintGain ?? 1;
             col = col.map((channel, i) => channel * tint[i] * gain / 255);
@@ -1232,14 +1243,24 @@
       }
     }
 
-    // 3b. finish ramps on the shaded metal
+    const luminance = (k) => clamp(0.2126 * R[k] + 0.7152 * G[k] + 0.0722 * B[k], 0, 1);
+    const applyFinish = (k, l, m, ramp) => {
+      if (!ramp) return;
+      const t = l * (ramp.length - 1), i0 = Math.min(ramp.length - 2, Math.floor(t)), f = t - i0;
+      const c0 = ramp[i0], c1 = ramp[i0 + 1];
+      R[k] += ((c0[0] + (c1[0] - c0[0]) * f) / 255 - R[k]) * m;
+      G[k] += ((c0[1] + (c1[1] - c0[1]) * f) / 255 - G[k]) * m;
+      B[k] += ((c0[2] + (c1[2] - c0[2]) * f) / 255 - B[k]) * m;
+    };
+
+    // 3b. finish ramps use independent coverage for plastic and metal.
     if (Mcov) {
       const probe = opts.metalProbe;
       if (probe) { probe.lum = []; probe.fin = []; }
       for (let k = 0; k < RW * RH; k++) {
         const m = Mcov[k];
         if (m <= 0) continue;
-        const l = clamp(0.2126 * R[k] + 0.7152 * G[k] + 0.0722 * B[k], 0, 1);
+        const l = luminance(k);
         if (probe && m > 0.98) { probe.lum.push(l); probe.fin.push(Mfin[k]); }
         // baked metal plate (src/tools/metal-bake.js) for this finish, where it has pixels
         const plate = opts.metalPlates && opts.metalPlates[rampNames[Mfin[k]]];
@@ -1253,13 +1274,12 @@
             continue;
           }
         }
-        const ramp = ramps[rampNames[Mfin[k]]];
-        if (!ramp) continue;
-        const t = l * (ramp.length - 1), i0 = Math.min(ramp.length - 2, Math.floor(t)), f = t - i0;
-        const c0 = ramp[i0], c1 = ramp[i0 + 1];
-        R[k] += ((c0[0] + (c1[0] - c0[0]) * f) / 255 - R[k]) * m;
-        G[k] += ((c0[1] + (c1[1] - c0[1]) * f) / 255 - G[k]) * m;
-        B[k] += ((c0[2] + (c1[2] - c0[2]) * f) / 255 - B[k]) * m;
+        applyFinish(k, l, m, ramps[rampNames[Mfin[k]]]);
+      }
+    }
+    if (Pcov) {
+      for (let k = 0; k < Pcov.length; k++) {
+        if (Pcov[k] > 0) applyFinish(k, luminance(k), Pcov[k], plasticRamps[plasticRampNames[Pfin[k]]]);
       }
     }
 

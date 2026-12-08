@@ -579,7 +579,8 @@
 
   /* ---------------- 2. buckle colors ---------------- */
   function buckleColorLabel(finish) {
-    return state.template?.layered?.plasticTints && finish === 'silver' ? 'White' : FIN_LABEL[finish];
+    const layered = state.template?.layered;
+    return (layered?.plasticTints || layered?.plasticFinishRamps) && finish === 'silver' ? 'White' : FIN_LABEL[finish];
   }
 
   function renderFinish() {
@@ -595,7 +596,8 @@
     if (single()) {
       options.setAttribute('aria-label', 'Buckle color');
       options.querySelectorAll('small').forEach((s, i) => { s.textContent = MockupPlan.FINISHES[i] === center ? '✓ Selected' : 'Use this'; });
-      const help = state.template?.layered?.plasticTints
+      const layered = state.template?.layered;
+      const help = layered?.plasticTints || layered?.plasticFinishRamps
         ? 'Pick a color for the plastic buckle, adjuster, and metal D-ring. White pairs with a silver D-ring.'
         : 'Pick the buckle and hardware color.';
       $('#finishBody').replaceChildren(...[el('p', { class: 'help' }, help), options, shadePicker()].filter(Boolean));

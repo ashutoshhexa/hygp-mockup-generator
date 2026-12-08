@@ -150,7 +150,7 @@ other two finishes fill the side slots in a fixed order.
 
 ## Blender Plastic Collar view
 
-Start Studio with `npm run studio` and open `/single-collar?view=plastic`. The view renders at 3000 × 3000 from [the plastic template](templates/plastic-blender-preview.json). The print follows the mesh UVs. The PSD's thread shading stays anchored to the collar through print and scale changes. The buckle and adjuster use plastic shading and the D-ring uses the existing metal finish ramps.
+Start Studio with `npm run studio` and open `/single-collar?view=plastic`. The view renders at 3000 × 3000 from [the plastic template](templates/plastic-blender-preview.json). The print follows the mesh UVs. The PSD's thread shading stays anchored to the collar through print and scale changes. The buckle and adjuster use the plastic finish profile. The D-ring uses a separate metal profile sampled from the Front (buckle forward) metal mockup.
 
 Build this view in the sibling `research-ps` repo. The build reads the **HYGP buckle badge** and the **Webbing color**, **Webbing weave**, and **Webbing lighting** layers from `poc/templates/plastic-blender-preview/plastic-editable.psd` or its freshly generated equivalent. The PSD has the same 3000 px camera and an editable front-strip Smart Object. The template applies the PSD's ink-depth Levels, weave, reflection, and shadows over the selected print. Copy the generated template, its three referenced assets, and the PSD into their matching paths here. The Vercel build picks up the runtime assets from the template.
 
