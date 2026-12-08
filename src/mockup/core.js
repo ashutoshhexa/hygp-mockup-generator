@@ -1186,30 +1186,74 @@
         }
         const unitsPerPx = cnt ? acc / cnt : 1;
         const chain = mipFor(pat);
-        const texPerPx = (unitsPerPx * pat.height) / tile;
-        const lvl = Math.max(0, Math.min(chain.length - 1, Math.floor(Math.log2(Math.max(1, texPerPx)))));
-        const img = chain[lvl];
-        const ku = img.height / tile;
         // op.tilt (degrees): lean the print on this piece so stripes across the strap run
         // parallel to its stitching (a shear of u by v, about the piece's middle)
         const { shear, vMid } = tiltFor(op, UV, A);
         const v0 = op.uv.v0 || 0; // stored shifted when the print runs past the strip's edge
+        const bw = op.uv.w, bh = op.uv.h, texPerUnit = pat.height / tile;
+        const maxLvl = chain.length - 1;
+        const sampleUV = (i, out) => {
+          const v = UV[n + i] / op.uv.sv - v0, u = UV[i] / op.uv.su + shear * (v - vMid);
+          const x = i % bw, y = (i / bw) | 0;
+          let dudx = 0, dvdx = 0, dudy = 0, dvdy = 0;
+          const ix = x + 1 < bw && A[i + 1] >= 250 ? i + 1 : x > 0 && A[i - 1] >= 250 ? i - 1 : -1;
+          if (ix >= 0) {
+            const vn = UV[n + ix] / op.uv.sv - v0, un = UV[ix] / op.uv.su + shear * (vn - vMid);
+            const s = ix > i ? 1 : -1;
+            if (Math.abs(un - u) < 0.25 && Math.abs(vn - v) < 0.25) { dudx = (un - u) * s; dvdx = (vn - v) * s; }
+          }
+          const iy = y + 1 < bh && A[i + bw] >= 250 ? i + bw : y > 0 && A[i - bw] >= 250 ? i - bw : -1;
+          if (iy >= 0) {
+            const vn = UV[n + iy] / op.uv.sv - v0, un = UV[iy] / op.uv.su + shear * (vn - vMid);
+            const s = iy > i ? 1 : -1;
+            if (Math.abs(un - u) < 0.25 && Math.abs(vn - v) < 0.25) { dudy = (un - u) * s; dvdy = (vn - v) * s; }
+          }
+          const lenX = Math.hypot(dudx, dvdx) * texPerUnit, lenY = Math.hypot(dudy, dvdy) * texPerUnit;
+          if (lenX <= 0 && lenY <= 0) {
+            const lvl = Math.max(0, Math.min(maxLvl, Math.floor(Math.log2(Math.max(1, (unitsPerPx * pat.height) / tile)))));
+            const img = chain[lvl], ku = img.height / tile;
+            sampleWrap(img, u * ku, v * ku, out);
+            return;
+          }
+          const minLen = Math.min(lenX || lenY, lenY || lenX);
+          const maxLen = Math.max(lenX, lenY);
+          const aniso = minLen > 1e-4 ? Math.min(4, maxLen / minLen) : 1;
+          // Stay on the sharper mip level (never blend down to a blurry next mip)
+          const lvl = Math.max(0, Math.min(maxLvl, Math.floor(Math.log2(Math.max(1, minLen * 0.75)))));
+          const img = chain[lvl], ku = img.height / tile;
+          if (aniso <= 1.35) {
+            // 2x2 sub-pixel supersampling keeps the belt crisp while eliminating stair-stepping
+            let r = 0, g = 0, b = 0;
+            for (const sx of [-0.25, 0.25]) for (const sy of [-0.25, 0.25]) {
+              sampleWrap(img, (u + dudx * sx + dudy * sy) * ku, (v + dvdx * sx + dvdy * sy) * ku, out);
+              r += out[0]; g += out[1]; b += out[2];
+            }
+            out[0] = r * 0.25; out[1] = g * 0.25; out[2] = b * 0.25;
+            return;
+          }
+          const taps = Math.min(4, Math.ceil(aniso));
+          const majU = lenX >= lenY ? dudx : dudy, majV = lenX >= lenY ? dvdx : dvdy;
+          let r = 0, g = 0, b = 0;
+          for (let t = 0; t < taps; t++) {
+            const off = (t + 0.5) / taps - 0.5;
+            sampleWrap(img, (u + majU * off) * ku, (v + majV * off) * ku, out);
+            r += out[0]; g += out[1]; b += out[2];
+          }
+          out[0] = r / taps; out[1] = g / taps; out[2] = b / taps;
+        };
         each(op.alpha, (k, i) => {
           const a = (A[i] / 255) * opac;
           if (a <= 0) return;
-          const v = UV[n + i] / op.uv.sv - v0, u = UV[i] / op.uv.su + shear * (v - vMid);
-          sampleWrap(img, u * ku, v * ku, tmp);
+          sampleUV(i, tmp);
           R[k] += (tmp[0] / 255 - R[k]) * a; G[k] += (tmp[1] / 255 - G[k]) * a; B[k] += (tmp[2] / 255 - B[k]) * a;
         });
         // print continues under see-through stitches
         const holes = stitchHoles(template, u8).get(Lt.stack.indexOf(op));
         if (holes) {
-          const bw = op.alpha.w;
           for (let h = 0; h < holes.idx.length; h++) {
             const i = holes.idx[h], a = holes.a[h] * opac;
             const k = (((i / bw) | 0) + op.alpha.y - ry0) * RW + (i % bw) + op.alpha.x - rx0;
-            const v = UV[n + i] / op.uv.sv - v0, u = UV[i] / op.uv.su + shear * (v - vMid);
-            sampleWrap(img, u * ku, v * ku, tmp);
+            sampleUV(i, tmp);
             R[k] += (tmp[0] / 255 - R[k]) * a; G[k] += (tmp[1] / 255 - G[k]) * a; B[k] += (tmp[2] / 255 - B[k]) * a;
           }
         }
