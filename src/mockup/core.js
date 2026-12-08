@@ -1077,6 +1077,19 @@
     // 2. collar stack, normal blending in PSD order
     for (const op of Lt.stack) {
       const A = u8(op.alpha), opac = op.opacity == null ? 1 : op.opacity;
+      if (op.type === 'raster') {
+        if (mode === 'mask') continue;
+        const rgb = new Uint8Array(bin.buffer, bin.byteOffset + op.rgb.offset, A.length * 3);
+        each(op.alpha, (k, i) => {
+          const a = (A[i] / 255) * opac;
+          const p = i * 3;
+          R[k] += (rgb[p] / 255 - R[k]) * a;
+          G[k] += (rgb[p + 1] / 255 - G[k]) * a;
+          B[k] += (rgb[p + 2] / 255 - B[k]) * a;
+        });
+        cover(op, A, opac, 0);
+        continue;
+      }
       if (mode === 'mask') edges.push(op);
       if (op.type === 'fill') {
         let col = op.color;

@@ -1,7 +1,7 @@
 {
   "id": "plastic-blender-preview",
   "name": "Plastic collar studio preview",
-  "base": "poc/templates/plastic-blender-preview/photo-weave-3000.png",
+  "base": "poc/templates/plastic-blender-preview/photo-weave-badge-3000.png",
   "width": 3000,
   "height": 3000,
   "renderScale": 1,
@@ -16,7 +16,11 @@
     ],
     "uTileOffset": 1,
     "shading": "white-to-black reference",
-    "missingWebUVs": 4777
+    "missingWebUVs": 4777,
+    "buckleBadge": {
+      "psd": "plastic-editable.psd",
+      "layer": "HYGP buckle badge"
+    }
   },
   "slots": {
     "collar": {
@@ -26,9 +30,9 @@
     }
   },
   "layered": {
-    "below": "poc/templates/plastic-blender-preview/below-weave-3000.png",
-    "bin": "poc/templates/plastic-blender-preview/layers-weave-3000.bin",
-    "binBytes": 22338863,
+    "below": "poc/templates/plastic-blender-preview/below-weave-badge-3000.png",
+    "bin": "poc/templates/plastic-blender-preview/layers-weave-badge-3000.bin",
+    "binBytes": 22537519,
     "plasticTints": {
       "gold": [
         241,
@@ -1656,6 +1660,28 @@
           "offset": 1195992,
           "su": 13,
           "sv": 302
+        }
+      },
+      {
+        "type": "raster",
+        "name": "HYGP buckle badge",
+        "slot": "collar",
+        "opacity": 1,
+        "alpha": {
+          "x": 1110,
+          "y": 1548,
+          "w": 256,
+          "h": 194,
+          "type": "u8",
+          "offset": 22338863
+        },
+        "rgb": {
+          "x": 1110,
+          "y": 1548,
+          "w": 256,
+          "h": 194,
+          "type": "rgb8",
+          "offset": 22388527
         }
       }
     ],
