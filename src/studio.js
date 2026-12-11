@@ -71,8 +71,12 @@ const PAGE_DECISIONS = {
   'cat-collar-metal': 'preview-cat-collar-metal.json',
   'martingale-collar': 'preview-martingale-collar.json',
   'dog-harness': 'preview-dog-harness.json',
+  'dog-harness-front': 'preview-dog-harness-front.json',
+  'dog-harness-side': 'preview-dog-harness-side.json',
+  'dog-harness-inside': 'preview-dog-harness-inside.json',
   'how-to-measure': 'preview-how-to-measure.json',
 };
+const isHarnessPage = (page) => /^dog-harness(?:-(?:front|side|inside))?$/.test(page);
 const workingDecision = (page) => (PAGE_DECISIONS[page] ? fromRoot('decisions', PAGE_DECISIONS[page]) : WORKING_DECISION);
 const DEFAULT_DECISION = fromRoot('decisions', 'christmas-gingerbread.json');
 
@@ -132,7 +136,7 @@ function currentDecision(page) {
   const working = workingDecision(page);
   const file = fs.existsSync(working) ? working : DEFAULT_DECISION;
   const decision = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (page === 'dog-harness' || (file === DEFAULT_DECISION && (page === 'plastic' || page === 'martingale-collar' || /^cat-collar-(plastic|breakaway|metal)$/.test(page)))) {
+  if (isHarnessPage(page) || (file === DEFAULT_DECISION && (page === 'plastic' || page === 'martingale-collar' || /^cat-collar-(plastic|breakaway|metal)$/.test(page)))) {
     decision.listing.centerColor = 'silver';
   }
   // older decisions named Windows fonts; map them onto the storefront list
@@ -146,7 +150,7 @@ function currentDecision(page) {
     ? !lifestyle.listLifestyle().some((s) => s.file === l.backgroundFile)
     : !fs.existsSync(fromRoot(l.backgroundFile)))) delete l.backgroundFile;
   // store patterns saved as the raw tile now use the store's print framing
-  const framing = { martingale: page === 'martingale-collar', harness: page === 'dog-harness' };
+  const framing = { martingale: page === 'martingale-collar', harness: isHarnessPage(page) };
   if (decision.patternFile) decision.patternFile = catalog.framedFile(decision.patternFile, framing);
   if (Array.isArray(decision.collarPatterns)) decision.collarPatterns = decision.collarPatterns.map((f) => f && catalog.framedFile(f, framing));
   return decision;
@@ -159,7 +163,7 @@ async function liveDecision(page) {
   if (!READ_ONLY || (isStore(decision.patternFile) && (decision.collarPatterns || []).every((f) => !f || isStore(f)))) return decision;
   const collections = await catalog.listCollections();
   const def = collections.find((c) => c.isDefault) || collections[0];
-  const list = def ? await catalog.listPatterns(def.id, { martingale: page === 'martingale-collar', harness: page === 'dog-harness' }) : [];
+  const list = def ? await catalog.listPatterns(def.id, { martingale: page === 'martingale-collar', harness: isHarnessPage(page) }) : [];
   const pick = list.find((p) => /bows.*pinksketch/i.test(p.label)) || list[0];
   if (pick) { decision.patternFile = pick.file; decision.patternLabel = pick.label; }
   delete decision.collarPatterns;
@@ -267,7 +271,7 @@ async function handle(req, res) {
     const cm = p.match(/^\/api\/collections\/(\d+)\/patterns$/);
     if (req.method === 'GET' && cm) {
       const page = url.searchParams.get('page');
-      return sendJson(res, 200, { patterns: await catalog.listPatterns(cm[1], { martingale: page === 'martingale-collar', harness: page === 'dog-harness' }) });
+      return sendJson(res, 200, { patterns: await catalog.listPatterns(cm[1], { martingale: page === 'martingale-collar', harness: isHarnessPage(page) }) });
     }
     // lifestyle scenes, converted from "lifestyle images/" on first use (static files on Vercel)
     if (req.method === 'GET' && p.startsWith('/files/lifestyle/')) {
