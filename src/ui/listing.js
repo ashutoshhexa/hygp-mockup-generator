@@ -84,32 +84,39 @@
   const VIEWS = { default: 'single-collar', side: 'single-collar-side', 'three-quarter': 'single-collar-three-quarter', 'back': 'single-collar-back', 'angled': 'single-collar-angled', 'low-side': 'single-collar-low-side', 'stack': 'single-collar-stack', 'buckle-front': 'single-collar-buckle-front', 'pair-stacked': 'single-collar-pair-stacked', 'pair-angled': 'single-collar-pair-angled', flat: 'single-collar-flat', 'flat-pair': 'single-collar-flat-pair', diagonal: 'single-collar-diagonal', plastic: 'plastic-blender-preview', 'how-to-measure': 'single-collar-how-to-measure' };
   const CAT_VIEWS = { plastic: 'Plastic', breakaway: 'Breakaway', metal: 'Metal' };
   const HARNESS_VIEWS = { 'three-quarter': 'Three-quarter', front: 'Front', side: 'Buckle side', inside: 'Inside' };
+  const LEASH_VIEWS = { 'three-quarter': 'Three-quarter', top: 'Top', clasp: 'Clasp', side: 'Side' };
   const routeName = location.pathname.replace(/^\/|\/$/g, '');
   const cat = routeName === 'cat-collar';
   const dog = routeName === 'single-collar';
   const harness = routeName === 'dog-harness';
-  const views = cat ? CAT_VIEWS : harness ? HARNESS_VIEWS : VIEWS;
-  const defaultView = cat ? 'plastic' : harness ? 'three-quarter' : 'default';
+  const leash = routeName === 'dog-leash';
+  const views = cat ? CAT_VIEWS : harness ? HARNESS_VIEWS : leash ? LEASH_VIEWS : VIEWS;
+  const defaultView = cat ? 'plastic' : (harness || leash) ? 'three-quarter' : 'default';
   const requestedView = new URLSearchParams(location.search).get('view');
   const viewKey = Object.hasOwn(views, requestedView) ? requestedView : defaultView;
   const catTemplate = `cat-collar-${viewKey}`;
   const harnessTemplate = viewKey === 'three-quarter' ? 'dog-harness' : `dog-harness-${viewKey}`;
+  const leashTemplate = viewKey === 'three-quarter' ? 'dog-leash' : `dog-leash-${viewKey}`;
   const pageDef = cat
     ? { id: catTemplate, template: catTemplate, label: `Cat collar · ${CAT_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'] }
     : harness
       ? { id: harnessTemplate, template: harnessTemplate, label: `Dog harness · ${HARNESS_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'], fixedHardware: 'Black plastic · Silver links' }
-      : PAGES[dog ? VIEWS[viewKey] : routeName];
-  if (cat || dog || harness) {
+      : leash
+        ? { id: leashTemplate, template: leashTemplate, label: `Dog leash · ${LEASH_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'], hardwareOnly: true }
+        : PAGES[dog ? VIEWS[viewKey] : routeName];
+  if (cat || dog || harness || leash) {
     const label = document.createElement('label');
     label.className = 'view-picker';
     label.style.cssText = 'margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;';
     const select = document.createElement('select');
-    select.setAttribute('aria-label', harness ? 'Harness view' : 'Collar view');
+    select.setAttribute('aria-label', harness ? 'Harness view' : leash ? 'Leash view' : 'Collar view');
     const options = cat
       ? Object.entries(CAT_VIEWS)
       : harness
         ? Object.entries(HARNESS_VIEWS)
-        : [['side', 'Side'], ['three-quarter', 'Three-quarter'], ['back', 'Back (buckle behind)'], ['angled', 'Angled (keeper in front)'], ['low-side', 'Low side (buckle left)'], ['stack', 'Three collars, stacked'], ['buckle-front', 'Front (buckle forward)'], ['pair-stacked', 'Two collars, stacked'], ['pair-angled', 'Two collars, angled'], ['flat', 'Flat (buckle closed)'], ['flat-pair', 'Two collars, flat and open'], ['diagonal', 'Diagonal repeat'], ['plastic', 'Plastic collar'], ['how-to-measure', 'How to measure']];
+        : leash
+          ? Object.entries(LEASH_VIEWS)
+          : [['side', 'Side'], ['three-quarter', 'Three-quarter'], ['back', 'Back (buckle behind)'], ['angled', 'Angled (keeper in front)'], ['low-side', 'Low side (buckle left)'], ['stack', 'Three collars, stacked'], ['buckle-front', 'Front (buckle forward)'], ['pair-stacked', 'Two collars, stacked'], ['pair-angled', 'Two collars, angled'], ['flat', 'Flat (buckle closed)'], ['flat-pair', 'Two collars, flat and open'], ['diagonal', 'Diagonal repeat'], ['plastic', 'Plastic collar'], ['how-to-measure', 'How to measure']];
     for (const [key, text] of options) {
       select.append(new Option(text, key, false, key === viewKey));
     }

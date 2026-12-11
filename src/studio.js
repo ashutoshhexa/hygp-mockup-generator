@@ -74,9 +74,14 @@ const PAGE_DECISIONS = {
   'dog-harness-front': 'preview-dog-harness-front.json',
   'dog-harness-side': 'preview-dog-harness-side.json',
   'dog-harness-inside': 'preview-dog-harness-inside.json',
+  'dog-leash': 'preview-dog-leash.json',
+  'dog-leash-top': 'preview-dog-leash-top.json',
+  'dog-leash-clasp': 'preview-dog-leash-clasp.json',
+  'dog-leash-side': 'preview-dog-leash-side.json',
   'how-to-measure': 'preview-how-to-measure.json',
 };
 const isHarnessPage = (page) => /^dog-harness(?:-(?:front|side|inside))?$/.test(page);
+const isLeashPage = (page) => /^dog-leash(?:-(?:top|clasp|side))?$/.test(page);
 const workingDecision = (page) => (PAGE_DECISIONS[page] ? fromRoot('decisions', PAGE_DECISIONS[page]) : WORKING_DECISION);
 const DEFAULT_DECISION = fromRoot('decisions', 'christmas-gingerbread.json');
 
@@ -136,7 +141,7 @@ function currentDecision(page) {
   const working = workingDecision(page);
   const file = fs.existsSync(working) ? working : DEFAULT_DECISION;
   const decision = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (isHarnessPage(page) || (file === DEFAULT_DECISION && (page === 'plastic' || page === 'martingale-collar' || /^cat-collar-(plastic|breakaway|metal)$/.test(page)))) {
+  if (isHarnessPage(page) || (file === DEFAULT_DECISION && (page === 'plastic' || page === 'martingale-collar' || isLeashPage(page) || /^cat-collar-(plastic|breakaway|metal)$/.test(page)))) {
     decision.listing.centerColor = 'silver';
   }
   // older decisions named Windows fonts; map them onto the storefront list
@@ -252,7 +257,7 @@ async function handle(req, res) {
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) return sendFile(res, path.join(__dirname, 'ui', 'index.html'));
     const oldView = req.method === 'GET' && p.match(/^\/single-collar-(side|three-quarter)\/?$/);
     if (oldView) { res.writeHead(302, { Location: `/single-collar?view=${oldView[1]}` }); return res.end(); }
-    if (req.method === 'GET' && /^\/(listing|single-collar|cat-collar|martingale-collar|dog-harness)\/?$/.test(p)) return sendFile(res, path.join(__dirname, 'ui', 'listing.html'));
+    if (req.method === 'GET' && /^\/(listing|single-collar|cat-collar|martingale-collar|dog-harness|dog-leash)\/?$/.test(p)) return sendFile(res, path.join(__dirname, 'ui', 'listing.html'));
     if (req.method === 'GET' && p.startsWith('/ui/')) {
       const f = safeJoin(path.join(__dirname, 'ui'), p.slice(4));
       return f ? sendFile(res, f) : sendJson(res, 400, { error: 'bad path' });
