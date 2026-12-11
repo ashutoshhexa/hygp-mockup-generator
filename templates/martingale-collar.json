@@ -1,7 +1,7 @@
 {
   "id": "martingale-collar",
   "name": "Martingale collar",
-  "base": "poc/templates/martingale-collar/photo-studio-3000-v3.png",
+  "base": "poc/templates/martingale-collar/photo-studio-3000-v4.png",
   "width": 3000,
   "height": 3000,
   "renderScale": 1,
@@ -45,8 +45,8 @@
     }
   },
   "layered": {
-    "below": "poc/templates/martingale-collar/below-studio-3000-v3.png",
-    "bin": "poc/templates/martingale-collar/layers-studio-3000-v3.bin",
+    "below": "poc/templates/martingale-collar/below-studio-3000-v4.png",
+    "bin": "poc/templates/martingale-collar/layers-studio-3000-v4.bin",
     "binBytes": 28809214,
     "finishRamps": {
       "silver": [
@@ -4363,7 +4363,7 @@
         "slot": "collar",
         "opacity": 1,
         "content": [
-          4096,
+          4043,
           128
         ],
         "alpha": {
@@ -4381,7 +4381,7 @@
           "h": 467,
           "type": "uv16",
           "offset": 939604,
-          "su": 15,
+          "su": 16,
           "sv": 489
         }
       }

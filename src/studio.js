@@ -144,8 +144,9 @@ function currentDecision(page) {
     ? !lifestyle.listLifestyle().some((s) => s.file === l.backgroundFile)
     : !fs.existsSync(fromRoot(l.backgroundFile)))) delete l.backgroundFile;
   // store patterns saved as the raw tile now use the store's print framing
-  if (decision.patternFile) decision.patternFile = catalog.framedFile(decision.patternFile);
-  if (Array.isArray(decision.collarPatterns)) decision.collarPatterns = decision.collarPatterns.map((f) => f && catalog.framedFile(f));
+  const framing = { martingale: page === 'martingale-collar' };
+  if (decision.patternFile) decision.patternFile = catalog.framedFile(decision.patternFile, framing);
+  if (Array.isArray(decision.collarPatterns)) decision.collarPatterns = decision.collarPatterns.map((f) => f && catalog.framedFile(f, framing));
   return decision;
 }
 
@@ -156,7 +157,7 @@ async function liveDecision(page) {
   if (!READ_ONLY || (isStore(decision.patternFile) && (decision.collarPatterns || []).every((f) => !f || isStore(f)))) return decision;
   const collections = await catalog.listCollections();
   const def = collections.find((c) => c.isDefault) || collections[0];
-  const list = def ? await catalog.listPatterns(def.id) : [];
+  const list = def ? await catalog.listPatterns(def.id, { martingale: page === 'martingale-collar' }) : [];
   const pick = list.find((p) => /bows.*pinksketch/i.test(p.label)) || list[0];
   if (pick) { decision.patternFile = pick.file; decision.patternLabel = pick.label; }
   delete decision.collarPatterns;
@@ -262,7 +263,9 @@ async function handle(req, res) {
     if (req.method === 'GET' && p === '/api/legacy-patterns') return sendJson(res, 200, { names: await catalog.listLegacy() });
     if (req.method === 'GET' && p === '/api/collections') return sendJson(res, 200, { collections: await catalog.listCollections() });
     const cm = p.match(/^\/api\/collections\/(\d+)\/patterns$/);
-    if (req.method === 'GET' && cm) return sendJson(res, 200, { patterns: await catalog.listPatterns(cm[1]) });
+    if (req.method === 'GET' && cm) {
+      return sendJson(res, 200, { patterns: await catalog.listPatterns(cm[1], { martingale: url.searchParams.get('page') === 'martingale-collar' }) });
+    }
     // lifestyle scenes, converted from "lifestyle images/" on first use (static files on Vercel)
     if (req.method === 'GET' && p.startsWith('/files/lifestyle/')) {
       const f = await lifestyle.lifestylePath(p.slice('/files/'.length));

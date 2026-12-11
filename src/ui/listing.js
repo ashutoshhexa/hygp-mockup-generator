@@ -406,7 +406,7 @@
       state.loadingPatterns = true;
       renderPattern();
       try {
-        const list = (await api(`/api/collections/${id}/patterns`)).patterns;
+        const list = (await api(`/api/collections/${id}/patterns${pageQuery}`)).patterns;
         state.patternsBy.set(id, list);
         list.forEach((p) => patternLabels.set(p.file, p.label));
       } catch (err) { state.patternError = err.message; }

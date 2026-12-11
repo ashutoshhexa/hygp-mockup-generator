@@ -75,6 +75,21 @@ function printFraming(dataX) {
   return { scale, tx, ty };
 }
 
+// The Martingale listing uses the Medium Narrow model. Match its storefront
+// entry, including the collar fallback and the default crop's seam allowance.
+function martingalePrintFraming(dataX) {
+  let data;
+  try { data = typeof dataX === 'string' ? JSON.parse(dataX) : dataX; } catch { data = null; }
+  const sizes = Array.isArray(data) ? data
+    : [data?.MARTINGALE, data?.martingale, data?.collar].find(Array.isArray);
+  const entry = sizes?.find((size) => {
+    const key = String(size?.size || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return key === 'MEDIUMNARROW' || key === 'MN';
+  });
+  const scale = Math.min(2, Math.max(0.01, Number(entry?.scale ?? 1)));
+  return { scale: scale === 1 || !Number.isFinite(scale) ? 1.005 : scale, tx: Number(entry?.translateX) || 0, ty: Number(entry?.translateY) || 0 };
+}
+
 function patternFileFor(productId, framing) {
   if (!framing || (framing.scale === 1 && !framing.tx && !framing.ty)) return `cache/patterns/${productId}.png`;
   return `cache/patterns/${productId}.s${framing.scale}.x${framing.tx}.y${framing.ty}.png`;
@@ -92,7 +107,7 @@ async function listCollections() {
     .sort((a, b) => String(a.title).localeCompare(String(b.title), undefined, { sensitivity: 'base' }));
 }
 
-async function listPatterns(collectionId, { allPages = false } = {}) {
+async function listPatterns(collectionId, { allPages = false, martingale = false } = {}) {
   if (!/^\d+$/.test(String(collectionId))) throw new Error('Bad collection id');
   const url = `${API}/products/${collectionId}`;
   const key = `products-${collectionId}`;
@@ -117,7 +132,7 @@ async function listPatterns(collectionId, { allPages = false } = {}) {
     id: String(p.id),
     label: String(p.name || p.id).replace(/_/g, ' ').trim(),
     thumb: p.preview || null,
-    file: patternFileFor(p.id, printFraming(p.dataX)),
+    file: patternFileFor(p.id, martingale ? martingalePrintFraming(p.dataX) : printFraming(p.dataX)),
     url: p.png_image,
   }));
 }
@@ -175,15 +190,15 @@ async function ensureTile(id, url = `https://d1ows48k9hyw72.cloudfront.net/metaf
 
 // Older designs saved the raw tile (cache/patterns/<id>.png). Point them at the print-framed
 // file, using whichever cached collection lists that product. Unknown ids stay as they are.
-function framedFile(rel) {
+function framedFile(rel, { martingale = false } = {}) {
   const m = PATTERN_FILE.exec(String(rel || ''));
-  if (!m || m[2] != null || !fs.existsSync(CACHE)) return rel;
+  if (!m || (!martingale && m[2] != null) || !fs.existsSync(CACHE)) return rel;
   for (const name of fs.readdirSync(CACHE)) {
     if (!/^products-\d+\.json$/.test(name)) continue;
     let data;
     try { data = JSON.parse(fs.readFileSync(path.join(CACHE, name), 'utf8')); } catch { continue; }
     const p = (data.products || []).find((x) => String(x.id) === m[1]);
-    if (p) return patternFileFor(p.id, printFraming(p.dataX));
+    if (p) return patternFileFor(p.id, martingale ? martingalePrintFraming(p.dataX) : printFraming(p.dataX));
   }
   return rel;
 }
