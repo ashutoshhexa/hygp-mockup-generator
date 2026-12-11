@@ -82,36 +82,65 @@
   };
   // /single-collar holds every single-collar view; ?view= picks one (the old side / three-quarter routes redirect here)
   const VIEWS = { default: 'single-collar', side: 'single-collar-side', 'three-quarter': 'single-collar-three-quarter', 'back': 'single-collar-back', 'angled': 'single-collar-angled', 'low-side': 'single-collar-low-side', 'stack': 'single-collar-stack', 'buckle-front': 'single-collar-buckle-front', 'pair-stacked': 'single-collar-pair-stacked', 'pair-angled': 'single-collar-pair-angled', flat: 'single-collar-flat', 'flat-pair': 'single-collar-flat-pair', diagonal: 'single-collar-diagonal', plastic: 'plastic-blender-preview', 'how-to-measure': 'single-collar-how-to-measure' };
-  const CAT_VIEWS = { plastic: 'Plastic', breakaway: 'Breakaway', metal: 'Metal' };
+  const CAT_BUCKLES = { plastic: 'Plastic', breakaway: 'Breakaway', metal: 'Metal' };
+  const COLLAR_ANGLE_VIEWS = { 'three-quarter': 'Three-quarter', front: 'Front', side: 'Side', back: 'Back' };
   const HARNESS_VIEWS = { 'three-quarter': 'Three-quarter', front: 'Front', side: 'Buckle side', inside: 'Inside' };
   const LEASH_VIEWS = { 'three-quarter': 'Three-quarter', top: 'Top', clasp: 'Clasp', side: 'Side' };
   const routeName = location.pathname.replace(/^\/|\/$/g, '');
   const cat = routeName === 'cat-collar';
   const dog = routeName === 'single-collar';
+  const martingale = routeName === 'martingale-collar';
   const harness = routeName === 'dog-harness';
   const leash = routeName === 'dog-leash';
-  const views = cat ? CAT_VIEWS : harness ? HARNESS_VIEWS : leash ? LEASH_VIEWS : VIEWS;
-  const defaultView = cat ? 'plastic' : (harness || leash) ? 'three-quarter' : 'default';
-  const requestedView = new URLSearchParams(location.search).get('view');
+  const params = new URLSearchParams(location.search);
+  const buckleKey = cat && Object.hasOwn(CAT_BUCKLES, params.get('buckle')) ? params.get('buckle') : 'plastic';
+  const views = (cat || martingale) ? COLLAR_ANGLE_VIEWS : harness ? HARNESS_VIEWS : leash ? LEASH_VIEWS : VIEWS;
+  const defaultView = (cat || martingale || harness || leash) ? 'three-quarter' : 'default';
+  const requestedView = params.get('view');
   const viewKey = Object.hasOwn(views, requestedView) ? requestedView : defaultView;
-  const catTemplate = `cat-collar-${viewKey}`;
+  const catTemplate = viewKey === 'three-quarter' ? `cat-collar-${buckleKey}` : `cat-collar-${buckleKey}-${viewKey}`;
+  const martingaleTemplate = viewKey === 'three-quarter' ? 'martingale-collar' : `martingale-collar-${viewKey}`;
   const harnessTemplate = viewKey === 'three-quarter' ? 'dog-harness' : `dog-harness-${viewKey}`;
   const leashTemplate = viewKey === 'three-quarter' ? 'dog-leash' : `dog-leash-${viewKey}`;
   const pageDef = cat
-    ? { id: catTemplate, template: catTemplate, label: `Cat collar · ${CAT_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'] }
-    : harness
-      ? { id: harnessTemplate, template: harnessTemplate, label: `Dog harness · ${HARNESS_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'], fixedHardware: 'Black plastic · Silver links' }
-      : leash
-        ? { id: leashTemplate, template: leashTemplate, label: `Dog leash · ${LEASH_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'], hardwareOnly: true }
-        : PAGES[dog ? VIEWS[viewKey] : routeName];
-  if (cat || dog || harness || leash) {
+    ? { id: catTemplate, template: catTemplate, label: `Cat collar · ${CAT_BUCKLES[buckleKey]} · ${COLLAR_ANGLE_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'] }
+    : martingale
+      ? { id: martingaleTemplate, template: martingaleTemplate, label: `Martingale collar · ${COLLAR_ANGLE_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'], hardwareOnly: true }
+      : harness
+        ? { id: harnessTemplate, template: harnessTemplate, label: `Dog harness · ${HARNESS_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'], fixedHardware: 'Black plastic · Silver links' }
+        : leash
+          ? { id: leashTemplate, template: leashTemplate, label: `Dog leash · ${LEASH_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'], hardwareOnly: true }
+          : PAGES[dog ? VIEWS[viewKey] : routeName];
+  if (cat || dog || martingale || harness || leash) {
+    const pickerWrap = document.createElement('div');
+    pickerWrap.style.cssText = 'margin-left:auto;display:flex;align-items:center;gap:14px;';
+    const buildUrl = (nextBuckle, nextView) => {
+      const q = new URLSearchParams();
+      if (cat && nextBuckle !== 'plastic') q.set('buckle', nextBuckle);
+      if (nextView !== defaultView) q.set('view', nextView);
+      const qs = q.toString();
+      return qs ? `/${routeName}?${qs}` : `/${routeName}`;
+    };
+    if (cat) {
+      const buckleLabel = document.createElement('label');
+      buckleLabel.className = 'view-picker';
+      buckleLabel.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:13px;';
+      const buckleSelect = document.createElement('select');
+      buckleSelect.setAttribute('aria-label', 'Cat collar buckle');
+      for (const [key, text] of Object.entries(CAT_BUCKLES)) {
+        buckleSelect.append(new Option(text, key, false, key === buckleKey));
+      }
+      buckleSelect.onchange = () => { location.assign(buildUrl(buckleSelect.value, viewKey)); };
+      buckleLabel.append('Buckle', buckleSelect);
+      pickerWrap.append(buckleLabel);
+    }
     const label = document.createElement('label');
     label.className = 'view-picker';
-    label.style.cssText = 'margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;';
+    label.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:13px;';
     const select = document.createElement('select');
     select.setAttribute('aria-label', harness ? 'Harness view' : leash ? 'Leash view' : 'Collar view');
-    const options = cat
-      ? Object.entries(CAT_VIEWS)
+    const options = (cat || martingale)
+      ? Object.entries(COLLAR_ANGLE_VIEWS)
       : harness
         ? Object.entries(HARNESS_VIEWS)
         : leash
@@ -121,9 +150,10 @@
       select.append(new Option(text, key, false, key === viewKey));
     }
     if (viewKey === 'default') select.selectedIndex = -1;
-    select.onchange = () => { location.assign(select.value === defaultView ? `/${routeName}` : `/${routeName}?view=${select.value}`); };
+    select.onchange = () => { location.assign(buildUrl(buckleKey, select.value)); };
     label.append('View', select);
-    document.querySelector('header.bar')?.append(label);
+    pickerWrap.append(label);
+    document.querySelector('header.bar')?.append(pickerWrap);
   }
   const PAGE = pageDef
     ? { id: pageDef.id, frame: { id: pageDef.id, label: pageDef.label || 'Main photo', template: pageDef.template, background: pageDef.background || 'decision' } }
@@ -644,7 +674,7 @@
       el('span', { class: 'pos' }, c.label), el('span', { class: 'line' }), el('i', { class: `metal ${c.finish}` }), el('strong', {}, FIN_LABEL[c.finish]),
       c.role === 'center' ? el('em', {}, 'Featured') : null)));
     if (single()) {
-      const breakaway = cat && viewKey === 'breakaway';
+      const breakaway = cat && buckleKey === 'breakaway';
       options.setAttribute('aria-label', breakaway || pageDef?.hardwareOnly ? 'Hardware finish' : 'Buckle color');
       options.querySelectorAll('small').forEach((s, i) => { s.textContent = MockupPlan.FINISHES[i] === center ? '✓ Selected' : 'Use this'; });
       const layered = state.template?.layered;
@@ -985,7 +1015,7 @@
     const d = state.decision;
     const pat = d.collarPatterns ? 'Mixed patterns' : patternLabel(d.patternFile);
     $('#sumPattern').textContent = pat;
-    const finishLabel = pageDef?.hardwareOnly || (cat && viewKey === 'breakaway') ? 'hardware' : single() ? 'buckle' : 'featured';
+    const finishLabel = pageDef?.hardwareOnly || (cat && buckleKey === 'breakaway') ? 'hardware' : single() ? 'buckle' : 'featured';
     const finishText = pageDef?.fixedHardware ?? `${buckleColorLabel(d.listing.centerColor)} ${finishLabel}`;
     $('#sumFinish').textContent = finishText;
     $('#sumNames').textContent = engraved().map((c) => d.listing.collars[c.index].name).filter(Boolean).join(' · ');
@@ -1026,7 +1056,7 @@
         $('.preview').setAttribute('aria-label', `${pageDef.label} preview`);
         $('#photo').setAttribute('aria-label', pageDef.label);
       }
-      if (pageDef?.hardwareOnly || pageDef?.fixedHardware || (cat && viewKey === 'breakaway')) $('#stepFinish summary .t').textContent = 'Hardware finish';
+      if (pageDef?.hardwareOnly || pageDef?.fixedHardware || (cat && buckleKey === 'breakaway')) $('#stepFinish summary .t').textContent = 'Hardware finish';
       if (single()) {
         // one collar: no per-collar overrides, the shared pattern and size are the collar's
         delete state.decision.collarPatterns;
