@@ -62,6 +62,7 @@
   // The same studio on other mockups: route -> template, each with its own saved design (?page=).
   // Everything below adapts to the template's slot count, not to the route.
   const PAGES = {
+    'dog-harness': { id: 'dog-harness', template: 'dog-harness', label: 'Dog harness', defaultBackground: 'photo', noEngraving: ['collar'], fixedHardware: 'Black plastic · Silver links' },
     'martingale-collar': { id: 'martingale-collar', template: 'martingale-collar', label: 'Martingale collar', defaultBackground: 'photo', noEngraving: ['collar'], hardwareOnly: true },
     'single-collar': { id: 'single', template: 'single-collar' }, // one collar, front view
     'single-collar-side': { id: 'side', template: 'single-collar-side' }, // one collar, side view
@@ -613,6 +614,10 @@
   }
 
   function renderFinish() {
+    if (pageDef?.fixedHardware) {
+      $('#finishBody').replaceChildren(el('p', { class: 'help' }, pageDef.fixedHardware));
+      return;
+    }
     const center = state.decision.listing.centerColor;
     const pick = (f) => { state.decision.listing.centerColor = f; renderFinish(); renderNames(); renderApplyRow(); changed(); };
     const options = el('div', { class: 'finish-opts', role: 'radiogroup', 'aria-label': 'Featured color' },
@@ -965,7 +970,7 @@
     const pat = d.collarPatterns ? 'Mixed patterns' : patternLabel(d.patternFile);
     $('#sumPattern').textContent = pat;
     const finishLabel = pageDef?.hardwareOnly || (cat && viewKey === 'breakaway') ? 'hardware' : single() ? 'buckle' : 'featured';
-    const finishText = `${buckleColorLabel(d.listing.centerColor)} ${finishLabel}`;
+    const finishText = pageDef?.fixedHardware ?? `${buckleColorLabel(d.listing.centerColor)} ${finishLabel}`;
     $('#sumFinish').textContent = finishText;
     $('#sumNames').textContent = engraved().map((c) => d.listing.collars[c.index].name).filter(Boolean).join(' · ');
     const background = state.frame.background === 'photo' ? '' : bgLabel();
@@ -1005,7 +1010,7 @@
         $('.preview').setAttribute('aria-label', `${pageDef.label} preview`);
         $('#photo').setAttribute('aria-label', pageDef.label);
       }
-      if (pageDef?.hardwareOnly || (cat && viewKey === 'breakaway')) $('#stepFinish summary .t').textContent = 'Hardware finish';
+      if (pageDef?.hardwareOnly || pageDef?.fixedHardware || (cat && viewKey === 'breakaway')) $('#stepFinish summary .t').textContent = 'Hardware finish';
       if (single()) {
         // one collar: no per-collar overrides, the shared pattern and size are the collar's
         delete state.decision.collarPatterns;

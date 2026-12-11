@@ -1,0 +1,891 @@
+{
+  "id": "dog-harness",
+  "name": "Dog harness",
+  "base": "poc/templates/dog-harness/photo-studio-3000-v3.png",
+  "width": 3000,
+  "height": 3000,
+  "renderScale": 1,
+  "patternScale": 1,
+  "bgBlur": 0,
+  "bgLift": 0,
+  "source": {
+    "model": "a37d5144-3c67-485a-bf11-d862db1b711c-modal-Harness_M_20_281_29.glb",
+    "textureScale": [
+      1,
+      1
+    ],
+    "uTileOffset": 0,
+    "shading": "white-to-black reference",
+    "missingWebUVs": 3671,
+    "hardwareRoles": {
+      "D_Ring": "fixed",
+      "Tri_Glide": "fixed",
+      "Buckle": "fixed"
+    },
+    "webbingColorLayer": "Webbing color: ink depth"
+  },
+  "slots": {
+    "collar": {
+      "label": "Collar",
+      "role": "center",
+      "collar": 0
+    }
+  },
+  "layered": {
+    "below": "poc/templates/dog-harness/below-studio-3000-v3.png",
+    "bin": "poc/templates/dog-harness/layers-studio-3000-v3.bin",
+    "binBytes": 80699038,
+    "stack": [
+      {
+        "type": "fill",
+        "name": "Webbing shading (0,0,0)",
+        "role": "fabric",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          0,
+          0
+        ],
+        "alpha": {
+          "x": 692,
+          "y": 1166,
+          "w": 1580,
+          "h": 1152,
+          "type": "u8",
+          "offset": 77062600
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Webbing shading (255,0,0)",
+        "role": "fabric",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          0,
+          0
+        ],
+        "alpha": {
+          "x": 692,
+          "y": 1166,
+          "w": 1578,
+          "h": 1152,
+          "type": "u8",
+          "offset": 75244744
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Webbing shading (0,255,0)",
+        "role": "fabric",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          255,
+          0
+        ],
+        "alpha": {
+          "x": 692,
+          "y": 1167,
+          "w": 1578,
+          "h": 1151,
+          "type": "u8",
+          "offset": 73428466
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Webbing shading (255,255,0)",
+        "role": "fabric",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          255,
+          0
+        ],
+        "alpha": {
+          "x": 692,
+          "y": 1166,
+          "w": 1578,
+          "h": 1152,
+          "type": "u8",
+          "offset": 71610610
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Webbing shading (0,0,255)",
+        "role": "fabric",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          0,
+          255
+        ],
+        "alpha": {
+          "x": 692,
+          "y": 1166,
+          "w": 1579,
+          "h": 1152,
+          "type": "u8",
+          "offset": 69791602
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Webbing shading (255,0,255)",
+        "role": "fabric",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          0,
+          255
+        ],
+        "alpha": {
+          "x": 692,
+          "y": 1166,
+          "w": 1580,
+          "h": 1152,
+          "type": "u8",
+          "offset": 67971442
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Webbing shading (0,255,255)",
+        "role": "fabric",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          255,
+          255
+        ],
+        "alpha": {
+          "x": 692,
+          "y": 1166,
+          "w": 1577,
+          "h": 1152,
+          "type": "u8",
+          "offset": 66154738
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Webbing shading (255,255,255)",
+        "role": "fabric",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          255,
+          255
+        ],
+        "alpha": {
+          "x": 692,
+          "y": 1166,
+          "w": 1580,
+          "h": 1152,
+          "type": "u8",
+          "offset": 64334578
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Buckle and Tri-glide and D-ring (0,0,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          0,
+          0
+        ],
+        "alpha": {
+          "x": 613,
+          "y": 711,
+          "w": 1929,
+          "h": 988,
+          "type": "u8",
+          "offset": 62428726
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Buckle and Tri-glide and D-ring (255,0,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          0,
+          0
+        ],
+        "alpha": {
+          "x": 627,
+          "y": 711,
+          "w": 1914,
+          "h": 988,
+          "type": "u8",
+          "offset": 60537694
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Buckle and Tri-glide and D-ring (0,255,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          255,
+          0
+        ],
+        "alpha": {
+          "x": 613,
+          "y": 711,
+          "w": 1929,
+          "h": 988,
+          "type": "u8",
+          "offset": 58631842
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Buckle and Tri-glide and D-ring (255,255,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          255,
+          0
+        ],
+        "alpha": {
+          "x": 613,
+          "y": 712,
+          "w": 1929,
+          "h": 987,
+          "type": "u8",
+          "offset": 56727919
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Buckle and Tri-glide and D-ring (0,0,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          0,
+          255
+        ],
+        "alpha": {
+          "x": 613,
+          "y": 711,
+          "w": 1928,
+          "h": 987,
+          "type": "u8",
+          "offset": 54824983
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Buckle and Tri-glide and D-ring (255,0,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          0,
+          255
+        ],
+        "alpha": {
+          "x": 613,
+          "y": 712,
+          "w": 1927,
+          "h": 986,
+          "type": "u8",
+          "offset": 52924961
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Buckle and Tri-glide and D-ring (0,255,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          255,
+          255
+        ],
+        "alpha": {
+          "x": 613,
+          "y": 711,
+          "w": 1928,
+          "h": 987,
+          "type": "u8",
+          "offset": 51022025
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Buckle and Tri-glide and D-ring (255,255,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          255,
+          255
+        ],
+        "alpha": {
+          "x": 613,
+          "y": 711,
+          "w": 1929,
+          "h": 988,
+          "type": "u8",
+          "offset": 49116173
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Badge (0,0,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          0,
+          0
+        ],
+        "alpha": {
+          "x": 1861,
+          "y": 931,
+          "w": 51,
+          "h": 163,
+          "type": "u8",
+          "offset": 49107860
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Badge (255,0,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          0,
+          0
+        ],
+        "alpha": {
+          "x": 1864,
+          "y": 936,
+          "w": 48,
+          "h": 154,
+          "type": "u8",
+          "offset": 49100468
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Badge (0,255,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          255,
+          0
+        ],
+        "alpha": {
+          "x": 1861,
+          "y": 931,
+          "w": 51,
+          "h": 163,
+          "type": "u8",
+          "offset": 49092155
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Badge (255,255,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          255,
+          0
+        ],
+        "alpha": {
+          "x": 1864,
+          "y": 935,
+          "w": 48,
+          "h": 155,
+          "type": "u8",
+          "offset": 49084715
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Badge (0,255,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          255,
+          255
+        ],
+        "alpha": {
+          "x": 1861,
+          "y": 931,
+          "w": 50,
+          "h": 163,
+          "type": "u8",
+          "offset": 49076565
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Badge (255,255,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          255,
+          255
+        ],
+        "alpha": {
+          "x": 1861,
+          "y": 931,
+          "w": 51,
+          "h": 163,
+          "type": "u8",
+          "offset": 49068252
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Belts (0,0,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          0,
+          0
+        ],
+        "alpha": {
+          "x": 601,
+          "y": 704,
+          "w": 1927,
+          "h": 1523,
+          "type": "u8",
+          "offset": 46133431
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Belts (255,0,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          0,
+          0
+        ],
+        "alpha": {
+          "x": 601,
+          "y": 704,
+          "w": 1927,
+          "h": 1521,
+          "type": "u8",
+          "offset": 43202464
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Belts (0,255,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          255,
+          0
+        ],
+        "alpha": {
+          "x": 601,
+          "y": 704,
+          "w": 1927,
+          "h": 1523,
+          "type": "u8",
+          "offset": 40267643
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Belts (255,255,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          255,
+          0
+        ],
+        "alpha": {
+          "x": 601,
+          "y": 704,
+          "w": 1927,
+          "h": 1523,
+          "type": "u8",
+          "offset": 37332822
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Belts (0,0,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          0,
+          255
+        ],
+        "alpha": {
+          "x": 601,
+          "y": 705,
+          "w": 1926,
+          "h": 1521,
+          "type": "u8",
+          "offset": 34403376
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Belts (255,0,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          0,
+          255
+        ],
+        "alpha": {
+          "x": 601,
+          "y": 704,
+          "w": 1927,
+          "h": 1523,
+          "type": "u8",
+          "offset": 31468555
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Belts (0,255,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          255,
+          255
+        ],
+        "alpha": {
+          "x": 602,
+          "y": 705,
+          "w": 1926,
+          "h": 1521,
+          "type": "u8",
+          "offset": 28539109
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Belts (255,255,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          255,
+          255
+        ],
+        "alpha": {
+          "x": 601,
+          "y": 704,
+          "w": 1927,
+          "h": 1523,
+          "type": "u8",
+          "offset": 25604288
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Lining (0,0,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          0,
+          0
+        ],
+        "alpha": {
+          "x": 959,
+          "y": 1858,
+          "w": 1,
+          "h": 1,
+          "type": "u8",
+          "offset": 25604287
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Lining (255,255,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          255,
+          255
+        ],
+        "alpha": {
+          "x": 959,
+          "y": 1858,
+          "w": 1,
+          "h": 1,
+          "type": "u8",
+          "offset": 25604286
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Padding (0,0,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          0,
+          0
+        ],
+        "alpha": {
+          "x": 668,
+          "y": 1096,
+          "w": 1653,
+          "h": 1250,
+          "type": "u8",
+          "offset": 23538036
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Padding (255,0,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          0,
+          0
+        ],
+        "alpha": {
+          "x": 668,
+          "y": 1097,
+          "w": 1652,
+          "h": 1249,
+          "type": "u8",
+          "offset": 21474688
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Padding (0,255,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          255,
+          0
+        ],
+        "alpha": {
+          "x": 668,
+          "y": 1096,
+          "w": 1653,
+          "h": 1250,
+          "type": "u8",
+          "offset": 19408438
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Padding (255,255,0)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          255,
+          0
+        ],
+        "alpha": {
+          "x": 668,
+          "y": 1096,
+          "w": 1652,
+          "h": 1250,
+          "type": "u8",
+          "offset": 17343438
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Padding (0,0,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          0,
+          255
+        ],
+        "alpha": {
+          "x": 668,
+          "y": 1096,
+          "w": 1650,
+          "h": 1250,
+          "type": "u8",
+          "offset": 15280938
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Padding (255,0,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          0,
+          255
+        ],
+        "alpha": {
+          "x": 668,
+          "y": 1098,
+          "w": 1652,
+          "h": 1248,
+          "type": "u8",
+          "offset": 13219242
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Padding (0,255,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          0,
+          255,
+          255
+        ],
+        "alpha": {
+          "x": 671,
+          "y": 1098,
+          "w": 1649,
+          "h": 1248,
+          "type": "u8",
+          "offset": 11161290
+        }
+      },
+      {
+        "type": "fill",
+        "name": "Padding (255,255,255)",
+        "role": "fixed",
+        "slot": "collar",
+        "opacity": 1,
+        "color": [
+          255,
+          255,
+          255
+        ],
+        "alpha": {
+          "x": 668,
+          "y": 1096,
+          "w": 1653,
+          "h": 1250,
+          "type": "u8",
+          "offset": 9095040
+        }
+      },
+      {
+        "type": "pattern",
+        "name": "Design: fabric",
+        "slot": "collar",
+        "opacity": 1,
+        "content": [
+          104,
+          128
+        ],
+        "alpha": {
+          "x": 692,
+          "y": 1166,
+          "w": 1579,
+          "h": 1152,
+          "type": "u8",
+          "offset": 0
+        },
+        "uv": {
+          "x": 692,
+          "y": 1166,
+          "w": 1579,
+          "h": 1152,
+          "type": "uv16",
+          "offset": 1819008,
+          "su": 630,
+          "sv": 511,
+          "sampleAlphaMin": 1
+        }
+      }
+    ],
+    "overlay": [
+      {
+        "type": "levels",
+        "name": "Webbing color: ink depth",
+        "mask": {
+          "x": 693,
+          "y": 1167,
+          "w": 1578,
+          "h": 1151,
+          "type": "u8",
+          "offset": 78882760
+        },
+        "inBlack": 15,
+        "inWhite": 255,
+        "outBlack": 0,
+        "outWhite": 255,
+        "gamma": 0.77
+      }
+    ],
+    "engravings": []
+  },
+  "layers": []
+}

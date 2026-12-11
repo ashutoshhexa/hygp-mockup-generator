@@ -6,6 +6,7 @@
  *   /single-collar same page on the one-collar PSD (templates/single-collar.json), own saved design
  *   /cat-collar    one-collar layout with Plastic, Breakaway, and Metal studio photos
  *   /martingale-collar    one-collar layout with the Martingale studio photo
+ *   /dog-harness         one-product layout with the harness studio photo
  *   /single-collar-side  same again on the side-view PSD (templates/single-collar-side.json)
  *   /single-collar-three-quarter  same again on the side three-quarter PSD (templates/<route>.json)
  *   /              Studio UI (listing preview + template editor)
@@ -69,6 +70,7 @@ const PAGE_DECISIONS = {
   'cat-collar-breakaway': 'preview-cat-collar-breakaway.json',
   'cat-collar-metal': 'preview-cat-collar-metal.json',
   'martingale-collar': 'preview-martingale-collar.json',
+  'dog-harness': 'preview-dog-harness.json',
   'how-to-measure': 'preview-how-to-measure.json',
 };
 const workingDecision = (page) => (PAGE_DECISIONS[page] ? fromRoot('decisions', PAGE_DECISIONS[page]) : WORKING_DECISION);
@@ -130,7 +132,7 @@ function currentDecision(page) {
   const working = workingDecision(page);
   const file = fs.existsSync(working) ? working : DEFAULT_DECISION;
   const decision = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (file === DEFAULT_DECISION && (page === 'plastic' || page === 'martingale-collar' || /^cat-collar-(plastic|breakaway|metal)$/.test(page))) {
+  if (page === 'dog-harness' || (file === DEFAULT_DECISION && (page === 'plastic' || page === 'martingale-collar' || /^cat-collar-(plastic|breakaway|metal)$/.test(page)))) {
     decision.listing.centerColor = 'silver';
   }
   // older decisions named Windows fonts; map them onto the storefront list
@@ -144,7 +146,7 @@ function currentDecision(page) {
     ? !lifestyle.listLifestyle().some((s) => s.file === l.backgroundFile)
     : !fs.existsSync(fromRoot(l.backgroundFile)))) delete l.backgroundFile;
   // store patterns saved as the raw tile now use the store's print framing
-  const framing = { martingale: page === 'martingale-collar' };
+  const framing = { martingale: page === 'martingale-collar', harness: page === 'dog-harness' };
   if (decision.patternFile) decision.patternFile = catalog.framedFile(decision.patternFile, framing);
   if (Array.isArray(decision.collarPatterns)) decision.collarPatterns = decision.collarPatterns.map((f) => f && catalog.framedFile(f, framing));
   return decision;
@@ -157,7 +159,7 @@ async function liveDecision(page) {
   if (!READ_ONLY || (isStore(decision.patternFile) && (decision.collarPatterns || []).every((f) => !f || isStore(f)))) return decision;
   const collections = await catalog.listCollections();
   const def = collections.find((c) => c.isDefault) || collections[0];
-  const list = def ? await catalog.listPatterns(def.id, { martingale: page === 'martingale-collar' }) : [];
+  const list = def ? await catalog.listPatterns(def.id, { martingale: page === 'martingale-collar', harness: page === 'dog-harness' }) : [];
   const pick = list.find((p) => /bows.*pinksketch/i.test(p.label)) || list[0];
   if (pick) { decision.patternFile = pick.file; decision.patternLabel = pick.label; }
   delete decision.collarPatterns;
@@ -246,7 +248,7 @@ async function handle(req, res) {
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) return sendFile(res, path.join(__dirname, 'ui', 'index.html'));
     const oldView = req.method === 'GET' && p.match(/^\/single-collar-(side|three-quarter)\/?$/);
     if (oldView) { res.writeHead(302, { Location: `/single-collar?view=${oldView[1]}` }); return res.end(); }
-    if (req.method === 'GET' && /^\/(listing|single-collar|cat-collar|martingale-collar)\/?$/.test(p)) return sendFile(res, path.join(__dirname, 'ui', 'listing.html'));
+    if (req.method === 'GET' && /^\/(listing|single-collar|cat-collar|martingale-collar|dog-harness)\/?$/.test(p)) return sendFile(res, path.join(__dirname, 'ui', 'listing.html'));
     if (req.method === 'GET' && p.startsWith('/ui/')) {
       const f = safeJoin(path.join(__dirname, 'ui'), p.slice(4));
       return f ? sendFile(res, f) : sendJson(res, 400, { error: 'bad path' });
@@ -264,7 +266,8 @@ async function handle(req, res) {
     if (req.method === 'GET' && p === '/api/collections') return sendJson(res, 200, { collections: await catalog.listCollections() });
     const cm = p.match(/^\/api\/collections\/(\d+)\/patterns$/);
     if (req.method === 'GET' && cm) {
-      return sendJson(res, 200, { patterns: await catalog.listPatterns(cm[1], { martingale: url.searchParams.get('page') === 'martingale-collar' }) });
+      const page = url.searchParams.get('page');
+      return sendJson(res, 200, { patterns: await catalog.listPatterns(cm[1], { martingale: page === 'martingale-collar', harness: page === 'dog-harness' }) });
     }
     // lifestyle scenes, converted from "lifestyle images/" on first use (static files on Vercel)
     if (req.method === 'GET' && p.startsWith('/files/lifestyle/')) {

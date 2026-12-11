@@ -57,6 +57,16 @@ and D-ring. Its settings are saved independently of the other collar pages.
 Build the source PSD and runtime template with `run_martingale_collar.ps1` in
 the sibling `research-ps` repo. The files are in `poc/templates/martingale-collar/`.
 
+## Dog harness listing photo
+
+Open `/dog-harness` in Studio. Catalog prints use the storefront's Medium
+harness placement on the shell and trim. The padded backing, straps, lining, and
+buckle badge use the storefront material maps. The harness uses the storefront’s
+black plastic buckles and adjusters with silver links.
+
+Build the template and the editable PSD with `run_dog_harness.ps1` in
+`research-ps`. The assets live in `poc/templates/dog-harness/`.
+
 ## Batch export single-collar images
 
 ```powershell

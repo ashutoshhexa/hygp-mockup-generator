@@ -27,7 +27,7 @@ const API = `${STOREFRONT_API_BASE_URL}/api/shopify-collection`;
 const CACHE = cachePath('shop');
 const PATTERN_DIR = cachePath('patterns');
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
-const PATTERN_FILE = /^cache\/patterns\/(\d+)(?:\.s([\d.]+)\.x(-?[\d.]+)\.y(-?[\d.]+))?\.png$/;
+const PATTERN_FILE = /^cache\/patterns\/(\d+)(?:\.(harness-grid)\.s([\d.]+)\.x(-?[\d.]+)\.y(-?[\d.]+)|\.s([\d.]+)\.x(-?[\d.]+)\.y(-?[\d.]+))?\.png$/;
 
 function writeCacheFile(file, data) {
   const tmp = `${file}.${randomUUID()}.part`;
@@ -90,7 +90,29 @@ function martingalePrintFraming(dataX) {
   return { scale: scale === 1 || !Number.isFinite(scale) ? 1.005 : scale, tx: Number(entry?.translateX) || 0, ty: Number(entry?.translateY) || 0 };
 }
 
+function harnessPrintFraming(dataX) {
+  let data;
+  try { data = typeof dataX === 'string' ? JSON.parse(dataX) : dataX; } catch { data = null; }
+  const sizes = Array.isArray(data) ? (Array.isArray(data[0]) ? data[0] : data) : data?.harness ?? data?.[0];
+  const token = (value) => String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const entry = Array.isArray(sizes) && (
+    sizes.find((item) => ['MEDIUM', 'MD'].includes(token(item?.size))) ||
+    sizes.find((item) => ['MEDIUMNARROW', 'MN'].includes(token(item?.size)))
+  );
+  const scale = Number(entry?.scale ?? 1);
+  return { scale: Number.isFinite(scale) ? Math.max(0.01, Math.min(2, scale)) : 1, tx: Number(entry?.translateX) || 0, ty: Number(entry?.translateY) || 0, harness: true };
+}
+
+function framingFor(dataX, { martingale, harness }) {
+  if (harness) return harnessPrintFraming(dataX);
+  return martingale ? martingalePrintFraming(dataX) : printFraming(dataX);
+}
+
 function patternFileFor(productId, framing) {
+  if (framing?.harness) {
+    const num = (value) => value.toFixed(10).replace(/\.?0+$/, '');
+    return `cache/patterns/${productId}.harness-grid.s${num(framing.scale)}.x${num(framing.tx)}.y${num(framing.ty)}.png`;
+  }
   if (!framing || (framing.scale === 1 && !framing.tx && !framing.ty)) return `cache/patterns/${productId}.png`;
   return `cache/patterns/${productId}.s${framing.scale}.x${framing.tx}.y${framing.ty}.png`;
 }
@@ -107,7 +129,7 @@ async function listCollections() {
     .sort((a, b) => String(a.title).localeCompare(String(b.title), undefined, { sensitivity: 'base' }));
 }
 
-async function listPatterns(collectionId, { allPages = false, martingale = false } = {}) {
+async function listPatterns(collectionId, { allPages = false, ...framing } = {}) {
   if (!/^\d+$/.test(String(collectionId))) throw new Error('Bad collection id');
   const url = `${API}/products/${collectionId}`;
   const key = `products-${collectionId}`;
@@ -132,7 +154,7 @@ async function listPatterns(collectionId, { allPages = false, martingale = false
     id: String(p.id),
     label: String(p.name || p.id).replace(/_/g, ' ').trim(),
     thumb: p.preview || null,
-    file: patternFileFor(p.id, martingale ? martingalePrintFraming(p.dataX) : printFraming(p.dataX)),
+    file: patternFileFor(p.id, framingFor(p.dataX, framing)),
     url: p.png_image,
   }));
 }
@@ -144,12 +166,44 @@ async function ensurePatternFile(rel, tileUrl) {
   const m = PATTERN_FILE.exec(String(rel || '').replace(/\\/g, '/'));
   if (!m) return null;
   const tile = await ensureTile(m[1], tileUrl);
-  if (m[2] == null) return tile;
+  if (m[3] == null && m[6] == null) return tile;
   const file = path.join(PATTERN_DIR, path.basename(String(rel)));
   if (fs.existsSync(file) && fs.statSync(file).size > 0) return file;
-  const png = await framePrint(tile, { scale: +m[2], tx: +m[3], ty: +m[4] });
+  const png = m[2]
+    ? await frameHarness(tile, { scale: +m[3], tx: +m[4], ty: +m[5] })
+    : await framePrint(tile, { scale: +m[6], tx: +m[7], ty: +m[8] });
   writeCacheFile(file, png);
   return file;
+}
+
+// Render one UV square of the storefront's centered 3-by-3 repeating texture.
+async function frameHarness(tileFile, { scale, tx, ty }) {
+  const sharp = require('sharp');
+  const { data, info: { width, height, channels } } = await sharp(tileFile).toColourspace('srgb')
+    .raw().toBuffer({ resolveWithObject: true });
+  const size = Math.min(1024, Math.max(256, width, height));
+  const repeatX = width > height ? scale : scale * height / width;
+  const repeatY = width > height ? scale * width / height : scale;
+  const axis = (extent, repeat, offset) => Array.from({ length: size }, (_, i) => {
+    const p = (0.5 + ((i + 0.5) / size - 0.5) * repeat + offset / 6) * 3 * extent - 0.5;
+    const low = Math.floor(p);
+    return [mod(low, extent), mod(low + 1, extent), p - low];
+  });
+  const xs = axis(width, repeatX, tx);
+  const ys = axis(height, repeatY, ty);
+  const output = Buffer.alloc(size * size * channels);
+  for (let y = 0; y < size; y++) {
+    const [y0, y1, fy] = ys[y];
+    for (let x = 0; x < size; x++) {
+      const [x0, x1, fx] = xs[x];
+      for (let c = 0; c < channels; c++) {
+        const a = data[(y0 * width + x0) * channels + c], b = data[(y0 * width + x1) * channels + c];
+        const d = data[(y1 * width + x0) * channels + c], e = data[(y1 * width + x1) * channels + c];
+        output[(y * size + x) * channels + c] = Math.round((a + (b - a) * fx) * (1 - fy) + (d + (e - d) * fx) * fy);
+      }
+    }
+  }
+  return sharp(output, { raw: { width: size, height: size, channels } }).png().toBuffer();
 }
 
 // Cut the strap-high window out of the repeating tile (see the header comment).
@@ -190,15 +244,15 @@ async function ensureTile(id, url = `https://d1ows48k9hyw72.cloudfront.net/metaf
 
 // Older designs saved the raw tile (cache/patterns/<id>.png). Point them at the print-framed
 // file, using whichever cached collection lists that product. Unknown ids stay as they are.
-function framedFile(rel, { martingale = false } = {}) {
+function framedFile(rel, framing = {}) {
   const m = PATTERN_FILE.exec(String(rel || ''));
-  if (!m || (!martingale && m[2] != null) || !fs.existsSync(CACHE)) return rel;
+  if (!m || (!framing.martingale && !framing.harness && (m[2] || m[6])) || !fs.existsSync(CACHE)) return rel;
   for (const name of fs.readdirSync(CACHE)) {
     if (!/^products-\d+\.json$/.test(name)) continue;
     let data;
     try { data = JSON.parse(fs.readFileSync(path.join(CACHE, name), 'utf8')); } catch { continue; }
     const p = (data.products || []).find((x) => String(x.id) === m[1]);
-    if (p) return patternFileFor(p.id, martingale ? martingalePrintFraming(p.dataX) : printFraming(p.dataX));
+    if (p) return patternFileFor(p.id, framingFor(p.dataX, framing));
   }
   return rel;
 }

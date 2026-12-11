@@ -1176,12 +1176,18 @@
         if (!pat) continue;
         // tile: pattern height spans the webbing width (x patternScale), repeats along the strip
         const tile = chh * ((opts.patternScaleBySlot && opts.patternScaleBySlot[op.slot]) || patternScale);
+        // In a baked material, pattern alpha measures how strongly light responds to the ink.
+        // It can be low even on pixels with fully valid UV coordinates.
+        const uvAlpha = op.uv.sampleAlphaMin ?? 250;
         // pick a mip level from how many output px one content unit covers here
         let acc = 0, cnt = 0;
         for (let y = 0; y < op.uv.h - 1; y += 7) for (let x = 0; x < op.uv.w; x += 7) {
           const i = y * op.uv.w + x;
-          if (A[i] < 250 || A[i + op.uv.w] < 250) continue;
-          acc += Math.abs(UV[n + i + op.uv.w] - UV[n + i]) / op.uv.sv + Math.abs(UV[i + op.uv.w] - UV[i]) / op.uv.su;
+          if (A[i] < uvAlpha || A[i + op.uv.w] < uvAlpha) continue;
+          const dv = Math.abs(UV[n + i + op.uv.w] - UV[n + i]) / op.uv.sv;
+          const du = Math.abs(UV[i + op.uv.w] - UV[i]) / op.uv.su;
+          if (op.uv.sampleAlphaMin && (du >= 0.25 || dv >= 0.25)) continue;
+          acc += du + dv;
           cnt++;
         }
         const unitsPerPx = cnt ? acc / cnt : 1;
@@ -1196,13 +1202,13 @@
           const v = UV[n + i] / op.uv.sv - v0, u = UV[i] / op.uv.su + shear * (v - vMid);
           const x = i % bw, y = (i / bw) | 0;
           let dudx = 0, dvdx = 0, dudy = 0, dvdy = 0;
-          const ix = x + 1 < bw && A[i + 1] >= 250 ? i + 1 : x > 0 && A[i - 1] >= 250 ? i - 1 : -1;
+          const ix = x + 1 < bw && A[i + 1] >= uvAlpha ? i + 1 : x > 0 && A[i - 1] >= uvAlpha ? i - 1 : -1;
           if (ix >= 0) {
             const vn = UV[n + ix] / op.uv.sv - v0, un = UV[ix] / op.uv.su + shear * (vn - vMid);
             const s = ix > i ? 1 : -1;
             if (Math.abs(un - u) < 0.25 && Math.abs(vn - v) < 0.25) { dudx = (un - u) * s; dvdx = (vn - v) * s; }
           }
-          const iy = y + 1 < bh && A[i + bw] >= 250 ? i + bw : y > 0 && A[i - bw] >= 250 ? i - bw : -1;
+          const iy = y + 1 < bh && A[i + bw] >= uvAlpha ? i + bw : y > 0 && A[i - bw] >= uvAlpha ? i - bw : -1;
           if (iy >= 0) {
             const vn = UV[n + iy] / op.uv.sv - v0, un = UV[iy] / op.uv.su + shear * (vn - vMid);
             const s = iy > i ? 1 : -1;
