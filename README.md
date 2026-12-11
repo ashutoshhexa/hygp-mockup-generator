@@ -48,6 +48,15 @@ It uses the grounded plastic dog collar studio setup for the camera, lighting, s
 UV print mapping, and fabric shading. The app assets and their source PSDs are in
 `poc/templates/cat-collar-*`.
 
+## Martingale collar listing photo
+
+Open `/martingale-collar` in Studio. It uses the single-collar listing layout
+with print placement on both fabric loops and a finish picker for the sliders
+and D-ring. Its settings are saved independently of the other collar pages.
+
+Build the source PSD and runtime template with `run_martingale_collar.ps1` in
+the sibling `research-ps` repo. The files are in `poc/templates/martingale-collar/`.
+
 ## Batch export single-collar images
 
 ```powershell

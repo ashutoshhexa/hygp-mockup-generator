@@ -62,6 +62,7 @@
   // The same studio on other mockups: route -> template, each with its own saved design (?page=).
   // Everything below adapts to the template's slot count, not to the route.
   const PAGES = {
+    'martingale-collar': { id: 'martingale-collar', template: 'martingale-collar', label: 'Martingale collar', defaultBackground: 'photo', noEngraving: ['collar'], hardwareOnly: true },
     'single-collar': { id: 'single', template: 'single-collar' }, // one collar, front view
     'single-collar-side': { id: 'side', template: 'single-collar-side' }, // one collar, side view
     'single-collar-three-quarter': { id: 'three-quarter', template: 'single-collar-three-quarter' }, // side three-quarter view
@@ -623,10 +624,11 @@
       c.role === 'center' ? el('em', {}, 'Featured') : null)));
     if (single()) {
       const breakaway = cat && viewKey === 'breakaway';
-      options.setAttribute('aria-label', breakaway ? 'Hardware finish' : 'Buckle color');
+      options.setAttribute('aria-label', breakaway || pageDef?.hardwareOnly ? 'Hardware finish' : 'Buckle color');
       options.querySelectorAll('small').forEach((s, i) => { s.textContent = MockupPlan.FINISHES[i] === center ? '✓ Selected' : 'Use this'; });
       const layered = state.template?.layered;
       const help = breakaway ? 'Choose the metal finish for the adjuster and D-ring. The breakaway buckle is black.'
+        : pageDef?.hardwareOnly ? 'Choose the metal finish for the sliders and D-ring.'
         : layered?.plasticTints || layered?.plasticFinishRamps
         ? 'Pick a color for the plastic buckle, adjuster, and metal D-ring. White pairs with a silver D-ring.'
         : 'Pick the buckle and hardware color.';
@@ -962,7 +964,7 @@
     const d = state.decision;
     const pat = d.collarPatterns ? 'Mixed patterns' : patternLabel(d.patternFile);
     $('#sumPattern').textContent = pat;
-    const finishLabel = cat && viewKey === 'breakaway' ? 'hardware' : single() ? 'buckle' : 'featured';
+    const finishLabel = pageDef?.hardwareOnly || (cat && viewKey === 'breakaway') ? 'hardware' : single() ? 'buckle' : 'featured';
     const finishText = `${buckleColorLabel(d.listing.centerColor)} ${finishLabel}`;
     $('#sumFinish').textContent = finishText;
     $('#sumNames').textContent = engraved().map((c) => d.listing.collars[c.index].name).filter(Boolean).join(' · ');
@@ -1003,7 +1005,7 @@
         $('.preview').setAttribute('aria-label', `${pageDef.label} preview`);
         $('#photo').setAttribute('aria-label', pageDef.label);
       }
-      if (cat && viewKey === 'breakaway') $('#stepFinish summary .t').textContent = 'Hardware finish';
+      if (pageDef?.hardwareOnly || (cat && viewKey === 'breakaway')) $('#stepFinish summary .t').textContent = 'Hardware finish';
       if (single()) {
         // one collar: no per-collar overrides, the shared pattern and size are the collar's
         delete state.decision.collarPatterns;

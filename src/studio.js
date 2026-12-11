@@ -5,6 +5,7 @@
  *   /listing       client page: the main Etsy photo only, with a download button
  *   /single-collar same page on the one-collar PSD (templates/single-collar.json), own saved design
  *   /cat-collar    one-collar layout with Plastic, Breakaway, and Metal studio photos
+ *   /martingale-collar    one-collar layout with the Martingale studio photo
  *   /single-collar-side  same again on the side-view PSD (templates/single-collar-side.json)
  *   /single-collar-three-quarter  same again on the side three-quarter PSD (templates/<route>.json)
  *   /              Studio UI (listing preview + template editor)
@@ -67,6 +68,7 @@ const PAGE_DECISIONS = {
   'cat-collar-plastic': 'preview-cat-collar-plastic.json',
   'cat-collar-breakaway': 'preview-cat-collar-breakaway.json',
   'cat-collar-metal': 'preview-cat-collar-metal.json',
+  'martingale-collar': 'preview-martingale-collar.json',
   'how-to-measure': 'preview-how-to-measure.json',
 };
 const workingDecision = (page) => (PAGE_DECISIONS[page] ? fromRoot('decisions', PAGE_DECISIONS[page]) : WORKING_DECISION);
@@ -128,7 +130,7 @@ function currentDecision(page) {
   const working = workingDecision(page);
   const file = fs.existsSync(working) ? working : DEFAULT_DECISION;
   const decision = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (file === DEFAULT_DECISION && (page === 'plastic' || /^cat-collar-(plastic|breakaway|metal)$/.test(page))) {
+  if (file === DEFAULT_DECISION && (page === 'plastic' || page === 'martingale-collar' || /^cat-collar-(plastic|breakaway|metal)$/.test(page))) {
     decision.listing.centerColor = 'silver';
   }
   // older decisions named Windows fonts; map them onto the storefront list
@@ -243,7 +245,7 @@ async function handle(req, res) {
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) return sendFile(res, path.join(__dirname, 'ui', 'index.html'));
     const oldView = req.method === 'GET' && p.match(/^\/single-collar-(side|three-quarter)\/?$/);
     if (oldView) { res.writeHead(302, { Location: `/single-collar?view=${oldView[1]}` }); return res.end(); }
-    if (req.method === 'GET' && /^\/(listing|single-collar|cat-collar)\/?$/.test(p)) return sendFile(res, path.join(__dirname, 'ui', 'listing.html'));
+    if (req.method === 'GET' && /^\/(listing|single-collar|cat-collar|martingale-collar)\/?$/.test(p)) return sendFile(res, path.join(__dirname, 'ui', 'listing.html'));
     if (req.method === 'GET' && p.startsWith('/ui/')) {
       const f = safeJoin(path.join(__dirname, 'ui'), p.slice(4));
       return f ? sendFile(res, f) : sendJson(res, 400, { error: 'bad path' });

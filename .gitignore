@@ -8,6 +8,7 @@ poc/out/
 *.psd
 !/poc/templates/plastic-blender-preview/plastic-editable.psd
 !/poc/templates/cat-collar-*/cat-collar-*.psd
+!/poc/templates/martingale-collar/martingale-collar.psd
 
 # working state written by the Studio
 decisions/preview.json
