@@ -37,6 +37,17 @@ node src/run.js --decision decisions/preview.json --mode uv   # print-direction 
 Per-collar patterns: set `collarPatterns: [left, middle, right]` on a decision (or use "Different per collar" in
 the UI). Empty entries fall back to `patternFile`. The leash uses the middle collar's pattern.
 
+## Cat collar listing photos
+
+Start Studio with `npm run studio` and open `/cat-collar`. The View picker has **Plastic**,
+**Breakaway**, and **Metal**. Each uses the single-collar layout, saves its own settings,
+and downloads a 3000 × 3000 PNG or JPG named for the selected hardware.
+
+The three templates are built by `run_cat_collars.ps1` in the sibling `research-ps` repo.
+It uses the grounded plastic dog collar studio setup for the camera, lighting, shadows,
+UV print mapping, and fabric shading. The app assets and their source PSDs are in
+`poc/templates/cat-collar-*`.
+
 ## Batch export single-collar images
 
 ```powershell

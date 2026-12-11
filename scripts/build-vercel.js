@@ -24,14 +24,14 @@ function copy(from, to) {
   fs.rmSync(OUT, { recursive: true, force: true });
 
   for (const name of fs.readdirSync(path.join(ROOT, 'src', 'ui'))) {
-    if (/^(listing\.(html|js|css)|render-client\.js|worker\.js)$/.test(name)) copy(`src/ui/${name}`, `ui/${name}`);
+    if (/^(listing\.(html|js|css)|render-client\.js|download-webp\.js|worker\.js)$/.test(name)) copy(`src/ui/${name}`, `ui/${name}`);
   }
   for (const name of ['core.js', 'plan.js']) copy(`src/mockup/${name}`, `mockup/${name}`);
 
-  // the templates behind /listing (creatsy-stack) and each /single-collar* page (same name)
+  // Templates used by the listing, dog collar and cat collar pages.
   const readTpl = (id) => JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', `${id}.json`), 'utf8'));
   const hero = readTpl('creatsy-stack');
-  const files = new Set([hero, ...['single-collar', 'single-collar-side', 'single-collar-three-quarter', 'single-collar-back', 'single-collar-angled', 'single-collar-low-side', 'single-collar-stack', 'single-collar-buckle-front', 'single-collar-pair-stacked', 'single-collar-pair-angled', 'single-collar-flat', 'single-collar-flat-pair', 'single-collar-diagonal', 'single-collar-how-to-measure', 'plastic-blender-preview'].map(readTpl)].flatMap((t) => [t.base, t.layered.below, t.layered.bin, ...(t.layered.shade ? [t.layered.shade] : []),
+  const files = new Set([hero, ...['single-collar', 'single-collar-side', 'single-collar-three-quarter', 'single-collar-back', 'single-collar-angled', 'single-collar-low-side', 'single-collar-stack', 'single-collar-buckle-front', 'single-collar-pair-stacked', 'single-collar-pair-angled', 'single-collar-flat', 'single-collar-flat-pair', 'single-collar-diagonal', 'single-collar-how-to-measure', 'plastic-blender-preview', 'cat-collar-plastic', 'cat-collar-breakaway', 'cat-collar-metal'].map(readTpl)].flatMap((t) => [t.base, t.layered.below, t.layered.bin, ...(t.layered.shade ? [t.layered.shade] : []),
     ...Object.values(t.layered.metalPlates || {}), ...Object.values(t.layered.metalPlateOptions || {}).flat().map((o) => o.file)]));
   for (const f of files) copy(f, `files/${f}`);
 

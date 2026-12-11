@@ -80,20 +80,30 @@
   };
   // /single-collar holds every single-collar view; ?view= picks one (the old side / three-quarter routes redirect here)
   const VIEWS = { default: 'single-collar', side: 'single-collar-side', 'three-quarter': 'single-collar-three-quarter', 'back': 'single-collar-back', 'angled': 'single-collar-angled', 'low-side': 'single-collar-low-side', 'stack': 'single-collar-stack', 'buckle-front': 'single-collar-buckle-front', 'pair-stacked': 'single-collar-pair-stacked', 'pair-angled': 'single-collar-pair-angled', flat: 'single-collar-flat', 'flat-pair': 'single-collar-flat-pair', diagonal: 'single-collar-diagonal', plastic: 'plastic-blender-preview', 'how-to-measure': 'single-collar-how-to-measure' };
+  const CAT_VIEWS = { plastic: 'Plastic', breakaway: 'Breakaway', metal: 'Metal' };
   const routeName = location.pathname.replace(/^\/|\/$/g, '');
-  const viewKey = routeName === 'single-collar' && VIEWS[new URLSearchParams(location.search).get('view')] ? new URLSearchParams(location.search).get('view') : 'default';
-  const pageDef = PAGES[routeName === 'single-collar' ? VIEWS[viewKey] : routeName];
-  if (routeName === 'single-collar') {
+  const cat = routeName === 'cat-collar';
+  const dog = routeName === 'single-collar';
+  const views = cat ? CAT_VIEWS : VIEWS;
+  const defaultView = cat ? 'plastic' : 'default';
+  const requestedView = new URLSearchParams(location.search).get('view');
+  const viewKey = Object.hasOwn(views, requestedView) ? requestedView : defaultView;
+  const catTemplate = `cat-collar-${viewKey}`;
+  const pageDef = cat
+    ? { id: catTemplate, template: catTemplate, label: `Cat collar · ${CAT_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'] }
+    : PAGES[dog ? VIEWS[viewKey] : routeName];
+  if (cat || dog) {
     const label = document.createElement('label');
     label.className = 'view-picker';
     label.style.cssText = 'margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;';
     const select = document.createElement('select');
     select.setAttribute('aria-label', 'Collar view');
-    for (const [key, text] of [['side', 'Side'], ['three-quarter', 'Three-quarter'], ['back', 'Back (buckle behind)'], ['angled', 'Angled (keeper in front)'], ['low-side', 'Low side (buckle left)'], ['stack', 'Three collars, stacked'], ['buckle-front', 'Front (buckle forward)'], ['pair-stacked', 'Two collars, stacked'], ['pair-angled', 'Two collars, angled'], ['flat', 'Flat (buckle closed)'], ['flat-pair', 'Two collars, flat and open'], ['diagonal', 'Diagonal repeat'], ['plastic', 'Plastic collar'], ['how-to-measure', 'How to measure']]) {
+    const options = cat ? Object.entries(CAT_VIEWS) : [['side', 'Side'], ['three-quarter', 'Three-quarter'], ['back', 'Back (buckle behind)'], ['angled', 'Angled (keeper in front)'], ['low-side', 'Low side (buckle left)'], ['stack', 'Three collars, stacked'], ['buckle-front', 'Front (buckle forward)'], ['pair-stacked', 'Two collars, stacked'], ['pair-angled', 'Two collars, angled'], ['flat', 'Flat (buckle closed)'], ['flat-pair', 'Two collars, flat and open'], ['diagonal', 'Diagonal repeat'], ['plastic', 'Plastic collar'], ['how-to-measure', 'How to measure']];
+    for (const [key, text] of options) {
       select.append(new Option(text, key, false, key === viewKey));
     }
     if (viewKey === 'default') select.selectedIndex = -1;
-    select.onchange = () => { location.assign(select.value === 'default' ? '/single-collar' : `/single-collar?view=${select.value}`); };
+    select.onchange = () => { location.assign(select.value === defaultView ? `/${routeName}` : `/${routeName}?view=${select.value}`); };
     label.append('View', select);
     document.querySelector('header.bar')?.append(label);
   }
@@ -291,7 +301,10 @@
     const small = document.createElement('canvas');
     small.width = 240; small.height = Math.round((240 * photo.height) / photo.width);
     small.getContext('2d').drawImage(photo, 0, 0, small.width, small.height);
-    $('#thumbOriginal').getContext('2d').drawImage(small, 0, 0, 240, 180);
+    const original = $('#thumbOriginal');
+    original.width = small.width;
+    original.height = small.height;
+    original.getContext('2d').drawImage(small, 0, 0);
     $('#thumbSquare').getContext('2d').drawImage(squareCanvas(small), 0, 0, 240, 240);
     dlg.returnValue = '';
     dlg.showModal();
@@ -316,7 +329,8 @@
         blob = await new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not encode the photo'))), type, 0.95));
       }
       const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
-      const a = el('a', { href: URL.createObjectURL(blob), download: `${slug(state.decision.patternLabel)}-main-photo${shape === 'square' ? '-square' : ''}.${ext}` });
+      const photoName = cat ? catTemplate : 'main-photo';
+      const a = el('a', { href: URL.createObjectURL(blob), download: `${slug(state.decision.patternLabel)}-${photoName}${shape === 'square' ? '-square' : ''}.${ext}` });
       document.body.append(a);
       a.click();
       a.remove();
@@ -608,10 +622,12 @@
       el('span', { class: 'pos' }, c.label), el('span', { class: 'line' }), el('i', { class: `metal ${c.finish}` }), el('strong', {}, FIN_LABEL[c.finish]),
       c.role === 'center' ? el('em', {}, 'Featured') : null)));
     if (single()) {
-      options.setAttribute('aria-label', 'Buckle color');
+      const breakaway = cat && viewKey === 'breakaway';
+      options.setAttribute('aria-label', breakaway ? 'Hardware finish' : 'Buckle color');
       options.querySelectorAll('small').forEach((s, i) => { s.textContent = MockupPlan.FINISHES[i] === center ? '✓ Selected' : 'Use this'; });
       const layered = state.template?.layered;
-      const help = layered?.plasticTints || layered?.plasticFinishRamps
+      const help = breakaway ? 'Choose the metal finish for the adjuster and D-ring. The breakaway buckle is black.'
+        : layered?.plasticTints || layered?.plasticFinishRamps
         ? 'Pick a color for the plastic buckle, adjuster, and metal D-ring. White pairs with a silver D-ring.'
         : 'Pick the buckle and hardware color.';
       $('#finishBody').replaceChildren(...[el('p', { class: 'help' }, help), options, shadePicker(), plasticVersionPicker()].filter(Boolean));
@@ -946,7 +962,8 @@
     const d = state.decision;
     const pat = d.collarPatterns ? 'Mixed patterns' : patternLabel(d.patternFile);
     $('#sumPattern').textContent = pat;
-    const finishText = `${buckleColorLabel(d.listing.centerColor)} ${single() ? 'buckle' : 'featured'}`;
+    const finishLabel = cat && viewKey === 'breakaway' ? 'hardware' : single() ? 'buckle' : 'featured';
+    const finishText = `${buckleColorLabel(d.listing.centerColor)} ${finishLabel}`;
     $('#sumFinish').textContent = finishText;
     $('#sumNames').textContent = engraved().map((c) => d.listing.collars[c.index].name).filter(Boolean).join(' · ');
     const background = state.frame.background === 'photo' ? '' : bgLabel();
@@ -986,6 +1003,7 @@
         $('.preview').setAttribute('aria-label', `${pageDef.label} preview`);
         $('#photo').setAttribute('aria-label', pageDef.label);
       }
+      if (cat && viewKey === 'breakaway') $('#stepFinish summary .t').textContent = 'Hardware finish';
       if (single()) {
         // one collar: no per-collar overrides, the shared pattern and size are the collar's
         delete state.decision.collarPatterns;
