@@ -84,6 +84,7 @@
   };
   // /single-collar holds every single-collar view; ?view= picks one (the old side / three-quarter routes redirect here)
   const VIEWS = { default: 'single-collar', side: 'single-collar-side', 'three-quarter': 'single-collar-three-quarter', 'back': 'single-collar-back', 'angled': 'single-collar-angled', 'low-side': 'single-collar-low-side', 'stack': 'single-collar-stack', 'buckle-front': 'single-collar-buckle-front', 'pair-stacked': 'single-collar-pair-stacked', 'pair-angled': 'single-collar-pair-angled', flat: 'single-collar-flat', 'flat-pair': 'single-collar-flat-pair', diagonal: 'single-collar-diagonal', plastic: 'plastic-blender-preview', 'how-to-measure': 'single-collar-how-to-measure' };
+  const DOG_BUCKLES = { plastic: 'Plastic', metal: 'Metal' };
   const CAT_BUCKLES = { plastic: 'Plastic', breakaway: 'Breakaway', metal: 'Metal' };
   const COLLAR_ANGLE_VIEWS = { 'three-quarter': 'Three-quarter', front: 'Front', side: 'Side', back: 'Back' };
   const HARNESS_VIEWS = { 'three-quarter': 'Three-quarter', front: 'Front', side: 'Buckle side', inside: 'Inside' };
@@ -96,18 +97,43 @@
   const harness = routeName === 'dog-harness';
   const leash = routeName === 'dog-leash';
   const params = new URLSearchParams(location.search);
+  const reviewProduct = params.get('product') === 'cat' ? 'cat' : 'dog';
+  const reviewBucklesFor = (prod) => (prod === 'cat' ? CAT_BUCKLES : DOG_BUCKLES);
   const reviewState = {
-    product: params.get('product') === 'cat' ? 'cat' : 'dog',
-    buckle: Object.hasOwn(CAT_BUCKLES, params.get('buckle')) ? params.get('buckle') : 'plastic',
+    product: reviewProduct,
+    buckle: Object.hasOwn(reviewBucklesFor(reviewProduct), params.get('buckle')) ? params.get('buckle') : 'plastic',
   };
   const reviewTemplate = () => (reviewState.product === 'dog'
-    ? 'plastic-blender-preview'
+    ? (reviewState.buckle === 'metal' ? 'single-collar-side' : 'plastic-blender-preview')
     : `cat-collar-${reviewState.buckle}`);
   const reviewLabel = () => (reviewState.product === 'dog'
-    ? 'Dog collar · Plastic'
+    ? `Dog collar · ${DOG_BUCKLES[reviewState.buckle]}`
     : `Cat collar · ${CAT_BUCKLES[reviewState.buckle]}`);
   const isBreakaway = () => (cat && buckleKey === 'breakaway') || (review && reviewState.product === 'cat' && reviewState.buckle === 'breakaway');
-  const isMetalReview = () => review && reviewState.product === 'cat' && reviewState.buckle === 'metal';
+  const isMetalReview = () => review && reviewState.buckle === 'metal';
+  const reviewBuckleSection = () => {
+    if (!review) return null;
+    const buckles = reviewBucklesFor(reviewState.product);
+    const buckleEntries = Object.entries(buckles);
+    const buckleBtns = buckleEntries.length === 2
+      ? el('div', { class: 'seg full', role: 'radiogroup', 'aria-label': 'Buckle type' },
+          buckleEntries.map(([key, text]) => el('button', {
+            type: 'button',
+            class: reviewState.buckle === key ? 'on' : '',
+            role: 'radio',
+            'aria-checked': String(reviewState.buckle === key),
+            onclick: () => { if (reviewState.buckle !== key) applyReviewSelection({ buckle: key }); },
+          }, text)))
+      : el('div', { class: 'finish-opts', role: 'radiogroup', 'aria-label': 'Buckle type' },
+          buckleEntries.map(([key, text]) => el('button', {
+            type: 'button',
+            class: `finish ${reviewState.buckle === key ? 'on' : ''}`,
+            role: 'radio',
+            'aria-checked': String(reviewState.buckle === key),
+            onclick: () => { if (reviewState.buckle !== key) applyReviewSelection({ buckle: key }); },
+          }, el('strong', {}, text), el('small', {}, reviewState.buckle === key ? '✓ Selected' : 'Choose'))));
+    return el('div', { class: 'field' }, el('span', { class: 'label' }, 'Buckle'), buckleBtns);
+  };
   const buckleKey = cat && Object.hasOwn(CAT_BUCKLES, params.get('buckle')) ? params.get('buckle') : 'plastic';
   const views = (cat || martingale) ? COLLAR_ANGLE_VIEWS : harness ? HARNESS_VIEWS : leash ? LEASH_VIEWS : VIEWS;
   const defaultView = (cat || martingale || harness || leash) ? 'three-quarter' : 'default';
@@ -702,7 +728,7 @@
         : layered?.plasticTints || layered?.plasticFinishRamps
         ? 'Pick a color for the plastic buckle, adjuster, and metal D-ring. White pairs with a silver D-ring.'
         : 'Pick the buckle and hardware color.';
-      $('#finishBody').replaceChildren(...[el('p', { class: 'help' }, help), options, shadePicker(), plasticVersionPicker(), metalVersionPicker()].filter(Boolean));
+      $('#finishBody').replaceChildren(...[reviewBuckleSection(), el('p', { class: 'help' }, help), options, shadePicker(), plasticVersionPicker(), metalVersionPicker()].filter(Boolean));
       return;
     }
     $('#finishBody').replaceChildren(
@@ -1005,9 +1031,11 @@
   /* ---------------- 1b. product selection (/review) ---------------- */
   async function applyReviewSelection(patch) {
     Object.assign(reviewState, patch);
+    const allowedBuckles = reviewBucklesFor(reviewState.product);
+    if (!Object.hasOwn(allowedBuckles, reviewState.buckle)) reviewState.buckle = 'plastic';
     const q = new URLSearchParams();
     if (reviewState.product !== 'dog') q.set('product', reviewState.product);
-    if (reviewState.product === 'cat' && reviewState.buckle !== 'plastic') q.set('buckle', reviewState.buckle);
+    if (reviewState.buckle !== 'plastic') q.set('buckle', reviewState.buckle);
     const qs = q.toString();
     history.replaceState(null, '', qs ? `/review?${qs}` : '/review');
     const tplId = reviewTemplate();
@@ -1053,7 +1081,7 @@
   function renderProduct() {
     if (!review) return;
     const prodBtns = el('div', { class: 'seg full', role: 'radiogroup', 'aria-label': 'Product type' },
-      [['dog', 'Dog collar (Plastic)'], ['cat', 'Cat collar']].map(([id, text]) => el('button', {
+      [['dog', 'Dog collar'], ['cat', 'Cat collar']].map(([id, text]) => el('button', {
         type: 'button',
         class: reviewState.product === id ? 'on' : '',
         role: 'radio',
@@ -1061,24 +1089,9 @@
         onclick: () => { if (reviewState.product !== id) applyReviewSelection({ product: id }); },
       }, text)));
 
-    const parts = [
+    $('#productBody').replaceChildren(
       el('div', { class: 'field' }, el('span', { class: 'label' }, 'Product'), prodBtns),
-    ];
-
-    if (reviewState.product === 'cat') {
-      const buckleBtns = el('div', { class: 'finish-opts', role: 'radiogroup', 'aria-label': 'Cat collar buckle' },
-        Object.entries(CAT_BUCKLES).map(([key, text]) => el('button', {
-          type: 'button',
-          class: `finish ${reviewState.buckle === key ? 'on' : ''}`,
-          role: 'radio',
-          'aria-checked': String(reviewState.buckle === key),
-          onclick: () => { if (reviewState.buckle !== key) applyReviewSelection({ buckle: key }); },
-        }, el('strong', {}, text), el('small', {}, reviewState.buckle === key ? '✓ Selected' : 'Choose'))));
-
-      parts.push(el('div', { class: 'field' }, el('span', { class: 'label' }, 'Buckle'), buckleBtns));
-    }
-
-    $('#productBody').replaceChildren(...parts);
+    );
   }
 
   /* ---------------- 4. background ---------------- */
