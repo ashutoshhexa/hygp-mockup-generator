@@ -282,9 +282,20 @@
       });
       if (r) {
         const c = $('#photo');
-        if (c.width !== r.image.width) c.width = r.image.width;
-        if (c.height !== r.image.height) c.height = r.image.height;
-        c.getContext('2d').putImageData(r.image, 0, 0);
+        if (review && r.image.width > r.image.height) {
+          const tmp = document.createElement('canvas');
+          tmp.width = r.image.width;
+          tmp.height = r.image.height;
+          tmp.getContext('2d').putImageData(r.image, 0, 0);
+          const sq = squareCanvas(tmp);
+          if (c.width !== sq.width) c.width = sq.width;
+          if (c.height !== sq.height) c.height = sq.height;
+          c.getContext('2d').drawImage(sq, 0, 0);
+        } else {
+          if (c.width !== r.image.width) c.width = r.image.width;
+          if (c.height !== r.image.height) c.height = r.image.height;
+          c.getContext('2d').putImageData(r.image, 0, 0);
+        }
         if (!firstDone) $('#stage').classList.add('ready');
         firstDone = true;
         $('#dlPng').disabled = false;
@@ -317,11 +328,24 @@
 
   /* ---------------- compare with the original photo (drag the divider) ---------------- */
   let split = 0.5;
+  async function loadOrigImage() {
+    const src = `/files/${encodeURI(state.template.base)}`;
+    if (!review || state.template.width <= state.template.height) {
+      $('#orig').src = src;
+      return;
+    }
+    const img = await RenderClient.loadImage(src);
+    const tmp = document.createElement('canvas');
+    tmp.width = state.template.width;
+    tmp.height = state.template.height;
+    tmp.getContext('2d').drawImage(img, 0, 0, tmp.width, tmp.height);
+    $('#orig').src = squareCanvas(tmp).toDataURL('image/jpeg', 0.92);
+  }
   function setView(view) {
     const compare = view === 'compare';
     $$('.preview-top .seg button').forEach((b) => { const on = b.dataset.view === view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     $('#compare').hidden = !compare;
-    if (compare && !$('#orig').getAttribute('src')) $('#orig').src = `/files/${encodeURI(state.template.base)}`;
+    if (compare && !$('#orig').getAttribute('src')) loadOrigImage();
     if (compare) setSplit(split);
   }
   function setSplit(f) {
@@ -1045,10 +1069,10 @@
     try {
       state.template = await api(`/api/templates/${tplId}`);
       $('#orig').removeAttribute('src');
-      if (!$('#compare').hidden) $('#orig').src = `/files/${encodeURI(state.template.base)}`;
+      if (!$('#compare').hidden) loadOrigImage();
       state.frame = { id: 'review', label, template: tplId, background: 'decision' };
       pageDef.noEngraving = isMetalReview() ? [] : ['collar'];
-      const square = state.template.width === state.template.height;
+      const square = review || state.template.width === state.template.height;
       $('#stage').classList.toggle('square', square);
       $('.preview h1').textContent = label;
       $('.preview').setAttribute('aria-label', `${label} preview`);
@@ -1190,7 +1214,7 @@
       state.sideOrder = s.frames.sideOrder;
       state.frame = PAGE ? PAGE.frame : s.frames.frames[0];
       state.template = await api(`/api/templates/${state.frame.template}`);
-      const square = state.template.width === state.template.height;
+      const square = review || state.template.width === state.template.height;
       $('#stage').classList.toggle('square', square);
       if (pageDef?.label) {
         $('.preview h1').textContent = pageDef.label;
