@@ -427,6 +427,55 @@
     dlg.showModal();
   }
 
+  function reviewCaptionMeta() {
+    const product = reviewState.product === 'dog' ? 'dog collar' : 'cat collar';
+    const finish = state.decision.listing.centerColor;
+    const isPlastic = !!state.template?.layered?.plasticFinishRamps?.[finish];
+    const versions = isPlastic ? plasticVersions() : metalVersions();
+    const savedMap = isPlastic ? state.plasticFinishVersions : state.metalFinishVersions;
+    const selected = currentFinishVersion(versions, savedMap, finish);
+    const idx = selected ? versions.findIndex((v) => v.id === selected.id) : -1;
+    const finishName = isPlastic && finish === 'silver' ? 'white' : finish;
+    const finishLine = idx >= 0 ? `${finishName}: option-${idx + 1} (${selected.label.toLowerCase()})` : finishName;
+    const fileTag = idx >= 0 ? `${reviewTemplate()}-${finishName}-option-${idx + 1}` : `${reviewTemplate()}-${finishName}`;
+    return { lines: [`variant - ${product} - ${reviewState.buckle}`, finishLine], fileTag };
+  }
+
+  function withReviewCaption(src) {
+    const out = document.createElement('canvas');
+    out.width = src.width;
+    out.height = src.height;
+    const ctx = out.getContext('2d');
+    ctx.drawImage(src, 0, 0);
+    const { lines } = reviewCaptionMeta();
+    const scale = out.width / 3000;
+    const fontSize = Math.round(52 * scale);
+    const lineH = Math.round(70 * scale);
+    const padX = Math.round(40 * scale);
+    const padY = Math.round(28 * scale);
+    const margin = Math.round(72 * scale);
+    ctx.font = `600 ${fontSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
+    const maxW = Math.max(...lines.map((l) => ctx.measureText(l).width));
+    const boxW = maxW + padX * 2;
+    const boxH = lines.length * lineH + padY * 2 - Math.round(14 * scale);
+    const bx = margin;
+    const by = out.height - margin - boxH;
+    const r = Math.round(24 * scale);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+    ctx.beginPath();
+    ctx.roundRect(bx, by, boxW, boxH, r);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(28, 25, 23, 0.14)';
+    ctx.lineWidth = Math.max(1, Math.round(2 * scale));
+    ctx.stroke();
+    ctx.fillStyle = '#1c1917';
+    ctx.textBaseline = 'top';
+    lines.forEach((line, i) => {
+      ctx.fillText(line, bx + padX, by + padY + i * lineH);
+    });
+    return out;
+  }
+
   async function download(shape, type) {
     const btn = $('#dlPng');
     const label = btn.innerHTML;
@@ -435,7 +484,8 @@
     try {
       await idle(); // never download a frame that is still being updated
       const photo = $('#photo');
-      const canvas = shape === 'square' ? squareCanvas(photo) : photo;
+      const framed = shape === 'square' ? squareCanvas(photo) : photo;
+      const canvas = review ? withReviewCaption(framed) : framed;
       let blob;
       let out = canvas;
       if (type === 'image/webp') {
@@ -446,7 +496,7 @@
         blob = await new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not encode the photo'))), type, 0.95));
       }
       const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
-      const photoName = cat ? catTemplate : 'main-photo';
+      const photoName = review ? reviewCaptionMeta().fileTag : cat ? catTemplate : 'main-photo';
       const a = el('a', { href: URL.createObjectURL(blob), download: `${slug(state.decision.patternLabel)}-${photoName}${shape === 'square' ? '-square' : ''}.${ext}` });
       document.body.append(a);
       a.click();
