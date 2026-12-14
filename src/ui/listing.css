@@ -98,6 +98,8 @@ h1, h2 { margin: 0; letter-spacing: -0.01em; }
   color: var(--ink-2); font-weight: 600; font-size: 13px;
 }
 .seg button svg { width: 16px; height: 16px; }
+.seg.full { display: flex; width: 100%; }
+.seg.full button { flex: 1; justify-content: center; }
 .seg button.on { background: #fff; color: var(--ink); box-shadow: var(--shadow-sm); }
 
 /* the photo fits the space it has without stretching */

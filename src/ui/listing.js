@@ -1034,7 +1034,7 @@
 
   function renderProduct() {
     if (!review) return;
-    const prodBtns = el('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Product type' },
+    const prodBtns = el('div', { class: 'seg full', role: 'radiogroup', 'aria-label': 'Product type' },
       [['dog', 'Dog collar (Plastic)'], ['cat', 'Cat collar']].map(([id, text]) => el('button', {
         type: 'button',
         class: reviewState.product === id ? 'on' : '',
