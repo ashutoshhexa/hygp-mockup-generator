@@ -107,6 +107,7 @@
     ? 'Dog collar · Plastic'
     : `Cat collar · ${CAT_BUCKLES[reviewState.buckle]}`);
   const isBreakaway = () => (cat && buckleKey === 'breakaway') || (review && reviewState.product === 'cat' && reviewState.buckle === 'breakaway');
+  const isMetalReview = () => review && reviewState.product === 'cat' && reviewState.buckle === 'metal';
   const buckleKey = cat && Object.hasOwn(CAT_BUCKLES, params.get('buckle')) ? params.get('buckle') : 'plastic';
   const views = (cat || martingale) ? COLLAR_ANGLE_VIEWS : harness ? HARNESS_VIEWS : leash ? LEASH_VIEWS : VIEWS;
   const defaultView = (cat || martingale || harness || leash) ? 'three-quarter' : 'default';
@@ -117,7 +118,7 @@
   const harnessTemplate = viewKey === 'three-quarter' ? 'dog-harness' : `dog-harness-${viewKey}`;
   const leashTemplate = viewKey === 'three-quarter' ? 'dog-leash' : `dog-leash-${viewKey}`;
   const pageDef = review
-    ? { id: 'review', template: reviewTemplate(), label: reviewLabel(), defaultBackground: 'photo', noEngraving: ['collar'] }
+    ? { id: 'review', template: reviewTemplate(), label: reviewLabel(), defaultBackground: 'photo', noEngraving: isMetalReview() ? [] : ['collar'] }
     : cat
       ? { id: catTemplate, template: catTemplate, label: `Cat collar · ${CAT_BUCKLES[buckleKey]} · ${COLLAR_ANGLE_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'] }
     : martingale
@@ -938,6 +939,7 @@
     const shown = state.ideas && state.ideas.key === files.join('|') ? state.ideas.names : [];
     const used = state.decision.listing.collars.map((c) => c.name).filter(Boolean);
     const q = new URLSearchParams({ files: files.join('|') });
+    if (isMetalReview()) q.set('haiku', '1');
     if (more) { q.set('more', '1'); q.set('avoid', [...new Set([...shown, ...used])].join(',')); }
     state.ideasLoading = true;
     renderNames();
@@ -1017,6 +1019,7 @@
       $('#orig').removeAttribute('src');
       if (!$('#compare').hidden) $('#orig').src = `/files/${encodeURI(state.template.base)}`;
       state.frame = { id: 'review', label, template: tplId, background: 'decision' };
+      pageDef.noEngraving = isMetalReview() ? [] : ['collar'];
       const square = state.template.width === state.template.height;
       $('#stage').classList.toggle('square', square);
       $('.preview h1').textContent = label;
@@ -1025,13 +1028,26 @@
       document.title = `${label} · Listing Studio`;
       $('#origSize').textContent = `${state.template.width} × ${state.template.height} px`;
       $('#stepFinish summary .t').textContent = isBreakaway() ? 'Hardware finish' : 'Buckle / Hardware';
+      updateReviewSteps();
       renderFinish();
+      renderNames();
       updateSummaries();
       await render();
     } catch (err) {
       setStatus(err.message, 'err');
       setBusy(false);
     }
+  }
+
+  function updateReviewSteps() {
+    if (!review) return;
+    const showNames = isMetalReview();
+    $('#stepProduct summary .n').textContent = '1';
+    $('#stepPattern summary .n').textContent = '2';
+    $('#stepFinish summary .n').textContent = '3';
+    $('#stepNames').hidden = !showNames;
+    $('#stepNames summary .n').textContent = '4';
+    $('#stepBg summary .n').textContent = showNames ? '5' : '4';
   }
 
   function renderProduct() {
@@ -1172,12 +1188,8 @@
         $('#stepProduct').hidden = false;
         $('#stepProduct').open = true;
         $('#stepPattern').open = false;
-        $('#stepNames').hidden = true;
-        $('#stepProduct summary .n').textContent = '1';
-        $('#stepPattern summary .n').textContent = '2';
-        $('#stepFinish summary .n').textContent = '3';
-        $('#stepBg summary .n').textContent = '4';
         $('#stepFinish summary .t').textContent = isBreakaway() ? 'Hardware finish' : 'Buckle / Hardware';
+        updateReviewSteps();
         renderProduct();
       } else if (pageDef?.hardwareOnly || pageDef?.fixedHardware || isBreakaway()) {
         $('#stepFinish summary .t').textContent = 'Hardware finish';

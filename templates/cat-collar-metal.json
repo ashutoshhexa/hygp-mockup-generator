@@ -50,7 +50,7 @@
   "layered": {
     "below": "poc/templates/cat-collar-metal/below-studio-3000-photo-stitch.png",
     "bin": "poc/templates/cat-collar-metal/layers-studio-3000-photo-stitch.bin",
-    "binBytes": 33843943,
+    "binBytes": 34172033,
     "finishRamps": {
       "silver": [
         [
@@ -4422,7 +4422,33 @@
         }
       }
     ],
-    "engravings": [],
+    "engravings": [
+      {
+        "slot": "collar",
+        "content": [
+          577,
+          412
+        ],
+        "alpha": {
+          "x": 1100,
+          "y": 1525,
+          "w": 301,
+          "h": 218,
+          "type": "u8",
+          "offset": 33843943
+        },
+        "uv": {
+          "x": 1100,
+          "y": 1525,
+          "w": 301,
+          "h": 218,
+          "type": "u16",
+          "su": 113.578856152513,
+          "sv": 159.06553398058253,
+          "offset": 33909561
+        }
+      }
+    ],
     "metalPlates": {
       "gold": "poc/templates/cat-collar-metal/metal-gold.png",
       "silver": "poc/templates/cat-collar-metal/metal-silver.png",
