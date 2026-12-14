@@ -1331,11 +1331,12 @@
     if (Mcov) {
       const probe = opts.metalProbe;
       if (probe) { probe.lum = []; probe.fin = []; }
-      const hasPlates = opts.metalPlates && Object.keys(opts.metalPlates).length > 0;
-      const metalRamps = !hasPlates && metalAdj !== 0
-        ? Object.fromEntries(rampNames.map((name) => [name, ramps[name].map((rgb) => rgb.map((ch) => (
-          metalAdj > 0 ? ch + (255 - ch) * metalAdj : ch * (1 + metalAdj)
-        )))]))
+      const metalRamps = metalAdj !== 0
+        ? Object.fromEntries(rampNames.map((name) => [name, (opts.metalPlates && opts.metalPlates[name])
+          ? ramps[name]
+          : ramps[name].map((rgb) => rgb.map((ch) => (
+            metalAdj > 0 ? ch + (255 - ch) * metalAdj : ch * (1 + metalAdj)
+          )))]))
         : ramps;
       for (let k = 0; k < RW * RH; k++) {
         const m = Mcov[k];

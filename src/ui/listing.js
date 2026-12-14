@@ -752,7 +752,7 @@
         : layered?.plasticTints || layered?.plasticFinishRamps
         ? 'Pick a color for the plastic buckle, adjuster, and metal D-ring. White pairs with a silver D-ring.'
         : 'Pick the buckle and hardware color.';
-      $('#finishBody').replaceChildren(...[reviewBuckleSection(), el('p', { class: 'help' }, help), options, shadePicker(), plasticVersionPicker(), metalVersionPicker()].filter(Boolean));
+      $('#finishBody').replaceChildren(...[reviewBuckleSection(), el('p', { class: 'help' }, help), options, review ? null : shadePicker(), plasticVersionPicker(), metalVersionPicker()].filter(Boolean));
       return;
     }
     $('#finishBody').replaceChildren(
