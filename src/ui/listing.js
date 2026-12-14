@@ -292,7 +292,7 @@
   let split = 0.5;
   function setView(view) {
     const compare = view === 'compare';
-    $$('.seg button').forEach((b) => { const on = b.dataset.view === view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    $$('.preview-top .seg button').forEach((b) => { const on = b.dataset.view === view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
     $('#compare').hidden = !compare;
     if (compare && !$('#orig').getAttribute('src')) $('#orig').src = `/files/${encodeURI(state.template.base)}`;
     if (compare) setSplit(split);
@@ -319,7 +319,7 @@
       if (e.key === 'ArrowLeft') { setSplit(split - step); e.preventDefault(); }
       if (e.key === 'ArrowRight') { setSplit(split + step); e.preventDefault(); }
     });
-    $$('.seg button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+    $$('.preview-top .seg button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
   }
 
   /* ---------------- download ---------------- */
@@ -1014,6 +1014,8 @@
     setBusy(true, 'Loading product…');
     try {
       state.template = await api(`/api/templates/${tplId}`);
+      $('#orig').removeAttribute('src');
+      if (!$('#compare').hidden) $('#orig').src = `/files/${encodeURI(state.template.base)}`;
       state.frame = { id: 'review', label, template: tplId, background: 'decision' };
       const square = state.template.width === state.template.height;
       $('#stage').classList.toggle('square', square);
