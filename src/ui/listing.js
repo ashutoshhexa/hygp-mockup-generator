@@ -89,12 +89,25 @@
   const HARNESS_VIEWS = { 'three-quarter': 'Three-quarter', front: 'Front', side: 'Buckle side', inside: 'Inside' };
   const LEASH_VIEWS = { 'three-quarter': 'Three-quarter', top: 'Top', clasp: 'Clasp', side: 'Side' };
   const routeName = location.pathname.replace(/^\/|\/$/g, '');
+  const review = routeName === 'review';
   const cat = routeName === 'cat-collar';
   const dog = routeName === 'single-collar';
   const martingale = routeName === 'martingale-collar';
   const harness = routeName === 'dog-harness';
   const leash = routeName === 'dog-leash';
   const params = new URLSearchParams(location.search);
+  const reviewState = {
+    product: params.get('product') === 'cat' ? 'cat' : 'dog',
+    buckle: Object.hasOwn(CAT_BUCKLES, params.get('buckle')) ? params.get('buckle') : 'plastic',
+    view: Object.hasOwn(COLLAR_ANGLE_VIEWS, params.get('view')) ? params.get('view') : 'three-quarter',
+  };
+  const reviewTemplate = () => (reviewState.product === 'dog'
+    ? 'plastic-blender-preview'
+    : (reviewState.view === 'three-quarter' ? `cat-collar-${reviewState.buckle}` : `cat-collar-${reviewState.buckle}-${reviewState.view}`));
+  const reviewLabel = () => (reviewState.product === 'dog'
+    ? 'Dog collar · Plastic'
+    : `Cat collar · ${CAT_BUCKLES[reviewState.buckle]} · ${COLLAR_ANGLE_VIEWS[reviewState.view]}`);
+  const isBreakaway = () => (cat && buckleKey === 'breakaway') || (review && reviewState.product === 'cat' && reviewState.buckle === 'breakaway');
   const buckleKey = cat && Object.hasOwn(CAT_BUCKLES, params.get('buckle')) ? params.get('buckle') : 'plastic';
   const views = (cat || martingale) ? COLLAR_ANGLE_VIEWS : harness ? HARNESS_VIEWS : leash ? LEASH_VIEWS : VIEWS;
   const defaultView = (cat || martingale || harness || leash) ? 'three-quarter' : 'default';
@@ -104,8 +117,10 @@
   const martingaleTemplate = viewKey === 'three-quarter' ? 'martingale-collar' : `martingale-collar-${viewKey}`;
   const harnessTemplate = viewKey === 'three-quarter' ? 'dog-harness' : `dog-harness-${viewKey}`;
   const leashTemplate = viewKey === 'three-quarter' ? 'dog-leash' : `dog-leash-${viewKey}`;
-  const pageDef = cat
-    ? { id: catTemplate, template: catTemplate, label: `Cat collar · ${CAT_BUCKLES[buckleKey]} · ${COLLAR_ANGLE_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'] }
+  const pageDef = review
+    ? { id: 'review', template: reviewTemplate(), label: reviewLabel(), defaultBackground: 'photo', noEngraving: ['collar'] }
+    : cat
+      ? { id: catTemplate, template: catTemplate, label: `Cat collar · ${CAT_BUCKLES[buckleKey]} · ${COLLAR_ANGLE_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'] }
     : martingale
       ? { id: martingaleTemplate, template: martingaleTemplate, label: `Martingale collar · ${COLLAR_ANGLE_VIEWS[viewKey]}`, defaultBackground: 'photo', noEngraving: ['collar'], hardwareOnly: true }
       : harness
@@ -678,7 +693,7 @@
       el('span', { class: 'pos' }, c.label), el('span', { class: 'line' }), el('i', { class: `metal ${c.finish}` }), el('strong', {}, FIN_LABEL[c.finish]),
       c.role === 'center' ? el('em', {}, 'Featured') : null)));
     if (single()) {
-      const breakaway = cat && buckleKey === 'breakaway';
+      const breakaway = isBreakaway();
       options.setAttribute('aria-label', breakaway || pageDef?.hardwareOnly ? 'Hardware finish' : 'Buckle color');
       options.querySelectorAll('small').forEach((s, i) => { s.textContent = MockupPlan.FINISHES[i] === center ? '✓ Selected' : 'Use this'; });
       const layered = state.template?.layered;
@@ -986,6 +1001,84 @@
         : el('p', { class: 'idea-hint', id: 'ideaHint' }, `Tap a name to put it on the `, el('b', {}, `${target.short} collar`), ' · ', fill));
   }
 
+  /* ---------------- 1b. product selection (/review) ---------------- */
+  async function applyReviewSelection(patch) {
+    Object.assign(reviewState, patch);
+    const q = new URLSearchParams();
+    if (reviewState.product !== 'dog') q.set('product', reviewState.product);
+    if (reviewState.product === 'cat') {
+      if (reviewState.buckle !== 'plastic') q.set('buckle', reviewState.buckle);
+      if (reviewState.view !== 'three-quarter') q.set('view', reviewState.view);
+    }
+    const qs = q.toString();
+    history.replaceState(null, '', qs ? `/review?${qs}` : '/review');
+    const tplId = reviewTemplate();
+    const label = reviewLabel();
+    renderProduct();
+    setBusy(true, 'Loading product…');
+    try {
+      state.template = await api(`/api/templates/${tplId}`);
+      state.frame = { id: 'review', label, template: tplId, background: 'decision' };
+      const square = state.template.width === state.template.height;
+      $('#stage').classList.toggle('square', square);
+      $('.preview h1').textContent = label;
+      $('.preview').setAttribute('aria-label', `${label} preview`);
+      $('#photo').setAttribute('aria-label', label);
+      document.title = `${label} · Listing Studio`;
+      $('#origSize').textContent = `${state.template.width} × ${state.template.height} px`;
+      $('#stepFinish summary .t').textContent = isBreakaway() ? 'Hardware finish' : 'Buckle / Hardware';
+      renderFinish();
+      updateSummaries();
+      await render();
+    } catch (err) {
+      setStatus(err.message, 'err');
+      setBusy(false);
+    }
+  }
+
+  function renderProduct() {
+    if (!review) return;
+    const prodBtns = el('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Product type' },
+      [['dog', 'Dog collar (Plastic)'], ['cat', 'Cat collar']].map(([id, text]) => el('button', {
+        type: 'button',
+        class: reviewState.product === id ? 'on' : '',
+        role: 'radio',
+        'aria-checked': String(reviewState.product === id),
+        onclick: () => { if (reviewState.product !== id) applyReviewSelection({ product: id }); },
+      }, text)));
+
+    const parts = [
+      el('div', { class: 'field' }, el('span', { class: 'label' }, 'Product'), prodBtns),
+    ];
+
+    if (reviewState.product === 'cat') {
+      const buckleBtns = el('div', { class: 'finish-opts', role: 'radiogroup', 'aria-label': 'Cat collar buckle' },
+        Object.entries(CAT_BUCKLES).map(([key, text]) => el('button', {
+          type: 'button',
+          class: `finish ${reviewState.buckle === key ? 'on' : ''}`,
+          role: 'radio',
+          'aria-checked': String(reviewState.buckle === key),
+          onclick: () => { if (reviewState.buckle !== key) applyReviewSelection({ buckle: key }); },
+        }, el('strong', {}, text), el('small', {}, reviewState.buckle === key ? '✓ Selected' : 'Choose'))));
+
+      const viewBtns = el('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Cat collar view' },
+        Object.entries(COLLAR_ANGLE_VIEWS).map(([key, text]) => el('button', {
+          type: 'button',
+          class: reviewState.view === key ? 'on' : '',
+          role: 'radio',
+          'aria-checked': String(reviewState.view === key),
+          onclick: () => { if (reviewState.view !== key) applyReviewSelection({ view: key }); },
+        }, text)));
+
+      parts.push(
+        el('div', { class: 'field' }, el('span', { class: 'label' }, 'Buckle'), buckleBtns),
+        el('div', { class: 'field' }, el('span', { class: 'label' }, 'View'), viewBtns),
+      );
+    }
+
+    $('#productBody').replaceChildren(...parts);
+  }
+
   /* ---------------- 4. background ---------------- */
   function currentBgId() {
     const l = state.decision.listing;
@@ -1045,9 +1138,10 @@
   /* ---------------- summaries (collapsed steps) + facts under the photo ---------------- */
   function updateSummaries() {
     const d = state.decision;
+    if (review) $('#sumProduct').textContent = reviewLabel();
     const pat = d.collarPatterns ? 'Mixed patterns' : patternLabel(d.patternFile);
     $('#sumPattern').textContent = pat;
-    const finishLabel = pageDef?.hardwareOnly || (cat && buckleKey === 'breakaway') ? 'hardware' : single() ? 'buckle' : 'featured';
+    const finishLabel = pageDef?.hardwareOnly || isBreakaway() ? 'hardware' : single() ? 'buckle' : 'featured';
     const finishText = pageDef?.fixedHardware ?? `${buckleColorLabel(d.listing.centerColor)} ${finishLabel}`;
     $('#sumFinish').textContent = finishText;
     $('#sumNames').textContent = engraved().map((c) => d.listing.collars[c.index].name).filter(Boolean).join(' · ');
@@ -1088,7 +1182,20 @@
         $('.preview').setAttribute('aria-label', `${pageDef.label} preview`);
         $('#photo').setAttribute('aria-label', pageDef.label);
       }
-      if (pageDef?.hardwareOnly || pageDef?.fixedHardware || (cat && buckleKey === 'breakaway')) $('#stepFinish summary .t').textContent = 'Hardware finish';
+      if (review) {
+        $('#stepProduct').hidden = false;
+        $('#stepProduct').open = true;
+        $('#stepPattern').open = false;
+        $('#stepNames').hidden = true;
+        $('#stepProduct summary .n').textContent = '1';
+        $('#stepPattern summary .n').textContent = '2';
+        $('#stepFinish summary .n').textContent = '3';
+        $('#stepBg summary .n').textContent = '4';
+        $('#stepFinish summary .t').textContent = isBreakaway() ? 'Hardware finish' : 'Buckle / Hardware';
+        renderProduct();
+      } else if (pageDef?.hardwareOnly || pageDef?.fixedHardware || isBreakaway()) {
+        $('#stepFinish summary .t').textContent = 'Hardware finish';
+      }
       if (single()) {
         // one collar: no per-collar overrides, the shared pattern and size are the collar's
         delete state.decision.collarPatterns;
