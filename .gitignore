@@ -4,11 +4,14 @@ node_modules/
 out/
 poc/out/
 
-# source PSDs are huge (670 MB) and stay local; the layers.bin built from them IS committed, so a clone can run
+# Large reference PSDs stay local. Studio source PSDs listed here are versioned with their runtime assets.
 *.psd
 !/poc/templates/plastic-blender-preview/plastic-editable.psd
 !/poc/templates/cat-collar-*/cat-collar-*.psd
 !/poc/templates/martingale-collar/martingale-collar.psd
+!/poc/templates/martingale-collar-*/martingale-collar-*.psd
+!/poc/templates/dog-leash/dog-leash.psd
+!/poc/templates/dog-leash-*/dog-leash-*.psd
 !/poc/templates/dog-harness/dog-harness.psd
 
 # working state written by the Studio

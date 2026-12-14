@@ -1,7 +1,7 @@
 {
   "id": "martingale-collar-front",
   "name": "Martingale collar Ã¢â‚¬â€ Front",
-  "base": "poc/templates/martingale-collar-front/photo-studio-3000-v1.png",
+  "base": "poc/templates/martingale-collar-front/photo-studio-3000-photo-stitch.png",
   "width": 3000,
   "height": 3000,
   "renderScale": 1,
@@ -16,7 +16,7 @@
     ],
     "uTileOffset": 0,
     "shading": "white-to-black reference",
-    "missingWebUVs": 5640,
+    "missingWebUVs": 4365,
     "hardwareRoles": {
       "Tri_Glide": "metal",
       "D_Ring": "metal"
@@ -33,7 +33,9 @@
         "Webbing weave: thread shadows",
         "Webbing weave: thread highlights",
         "Webbing lighting: soft studio reflection",
-        "Webbing lighting: key and contact shadows"
+        "Webbing lighting: key and contact shadows",
+        "Metal PSD stitch relief: shadows",
+        "Metal PSD stitch relief: highlights"
       ]
     }
   },
@@ -45,9 +47,9 @@
     }
   },
   "layered": {
-    "below": "poc/templates/martingale-collar-front/below-studio-3000-v1.png",
-    "bin": "poc/templates/martingale-collar-front/layers-studio-3000-v1.bin",
-    "binBytes": 29795639,
+    "below": "poc/templates/martingale-collar-front/below-studio-3000-photo-stitch.png",
+    "bin": "poc/templates/martingale-collar-front/layers-studio-3000-photo-stitch.bin",
+    "binBytes": 29808715,
     "finishRamps": {
       "silver": [
         [
@@ -3914,7 +3916,7 @@
           "w": 2086,
           "h": 476,
           "type": "u8",
-          "offset": 17884579
+          "offset": 17287719
         }
       },
       {
@@ -3934,7 +3936,7 @@
           "w": 2086,
           "h": 476,
           "type": "u8",
-          "offset": 16891643
+          "offset": 16294783
         }
       },
       {
@@ -3952,9 +3954,9 @@
           "x": 461,
           "y": 1275,
           "w": 2082,
-          "h": 476,
+          "h": 475,
           "type": "u8",
-          "offset": 15900611
+          "offset": 15305833
         }
       },
       {
@@ -3972,9 +3974,9 @@
           "x": 457,
           "y": 1276,
           "w": 2086,
-          "h": 473,
+          "h": 475,
           "type": "u8",
-          "offset": 14913933
+          "offset": 14314983
         }
       },
       {
@@ -3994,7 +3996,7 @@
           "w": 2083,
           "h": 476,
           "type": "u8",
-          "offset": 13922425
+          "offset": 13323475
         }
       },
       {
@@ -4014,7 +4016,7 @@
           "w": 2086,
           "h": 476,
           "type": "u8",
-          "offset": 12929489
+          "offset": 12330539
         }
       },
       {
@@ -4034,7 +4036,7 @@
           "w": 2082,
           "h": 476,
           "type": "u8",
-          "offset": 11938457
+          "offset": 11339507
         }
       },
       {
@@ -4054,107 +4056,7 @@
           "w": 2086,
           "h": 476,
           "type": "u8",
-          "offset": 10945521
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (0,0,0)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          0,
-          0,
-          0
-        ],
-        "alpha": {
-          "x": 1359,
-          "y": 1537,
-          "w": 763,
-          "h": 194,
-          "type": "u8",
-          "offset": 10797499
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (255,0,0)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          255,
-          0,
-          0
-        ],
-        "alpha": {
-          "x": 1367,
-          "y": 1689,
-          "w": 1,
-          "h": 1,
-          "type": "u8",
-          "offset": 10797498
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (0,255,0)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          0,
-          255,
-          0
-        ],
-        "alpha": {
-          "x": 1359,
-          "y": 1537,
-          "w": 763,
-          "h": 194,
-          "type": "u8",
-          "offset": 10649476
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (255,255,0)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          255,
-          255,
-          0
-        ],
-        "alpha": {
-          "x": 1359,
-          "y": 1537,
-          "w": 763,
-          "h": 194,
-          "type": "u8",
-          "offset": 10501454
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (255,255,255)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          255,
-          255,
-          255
-        ],
-        "alpha": {
-          "x": 1359,
-          "y": 1537,
-          "w": 763,
-          "h": 194,
-          "type": "u8",
-          "offset": 10353432
+          "offset": 10346571
         }
       },
       {
@@ -4174,7 +4076,7 @@
           "w": 1500,
           "h": 450,
           "type": "u8",
-          "offset": 9678432
+          "offset": 9671571
         }
       },
       {
@@ -4191,10 +4093,10 @@
         "alpha": {
           "x": 490,
           "y": 1339,
-          "w": 1499,
+          "w": 1500,
           "h": 450,
           "type": "u8",
-          "offset": 9003882
+          "offset": 8996571
         }
       },
       {
@@ -4214,7 +4116,7 @@
           "w": 1499,
           "h": 449,
           "type": "u8",
-          "offset": 8330831
+          "offset": 8323520
         }
       },
       {
@@ -4232,9 +4134,9 @@
           "x": 490,
           "y": 1340,
           "w": 1500,
-          "h": 447,
+          "h": 449,
           "type": "u8",
-          "offset": 7660331
+          "offset": 7650020
         }
       },
       {
@@ -4251,10 +4153,10 @@
         "alpha": {
           "x": 490,
           "y": 1340,
-          "w": 1500,
-          "h": 449,
+          "w": 1488,
+          "h": 447,
           "type": "u8",
-          "offset": 6986831
+          "offset": 6984884
         }
       },
       {
@@ -4272,9 +4174,9 @@
           "x": 490,
           "y": 1339,
           "w": 1498,
-          "h": 450,
+          "h": 449,
           "type": "u8",
-          "offset": 6312731
+          "offset": 6312282
         }
       },
       {
@@ -4291,7 +4193,7 @@
         "alpha": {
           "x": 490,
           "y": 1340,
-          "w": 1499,
+          "w": 1498,
           "h": 449,
           "type": "u8",
           "offset": 5639680
@@ -4356,7 +4258,7 @@
           "w": 2086,
           "h": 476,
           "type": "u8",
-          "offset": 28802703
+          "offset": 28815779
         },
         "inBlack": 15,
         "inWhite": 255,
@@ -4375,7 +4277,7 @@
           "w": 2086,
           "h": 476,
           "type": "u8",
-          "offset": 18877515
+          "offset": 18280655
         },
         "gray": {
           "x": 457,
@@ -4383,7 +4285,7 @@
           "w": 2086,
           "h": 476,
           "type": "u8",
-          "offset": 19870451
+          "offset": 19273591
         }
       },
       {
@@ -4397,7 +4299,7 @@
           "w": 2086,
           "h": 476,
           "type": "u8",
-          "offset": 20863387
+          "offset": 20266527
         },
         "gray": {
           "x": 457,
@@ -4405,7 +4307,7 @@
           "w": 2086,
           "h": 476,
           "type": "u8",
-          "offset": 21856323
+          "offset": 21259463
         }
       },
       {
@@ -4419,7 +4321,7 @@
           "w": 2086,
           "h": 476,
           "type": "u8",
-          "offset": 22849259
+          "offset": 22252399
         },
         "gray": {
           "x": 457,
@@ -4427,7 +4329,7 @@
           "w": 2086,
           "h": 476,
           "type": "u8",
-          "offset": 23842195
+          "offset": 23245335
         }
       },
       {
@@ -4441,7 +4343,7 @@
           "w": 2086,
           "h": 475,
           "type": "u8",
-          "offset": 24835131
+          "offset": 24238271
         },
         "gray": {
           "x": 457,
@@ -4449,7 +4351,7 @@
           "w": 2086,
           "h": 475,
           "type": "u8",
-          "offset": 25825981
+          "offset": 25229121
         }
       },
       {
@@ -4463,7 +4365,7 @@
           "w": 2086,
           "h": 476,
           "type": "u8",
-          "offset": 26816831
+          "offset": 26219971
         },
         "gray": {
           "x": 457,
@@ -4471,7 +4373,51 @@
           "w": 2086,
           "h": 476,
           "type": "u8",
-          "offset": 27809767
+          "offset": 27212907
+        }
+      },
+      {
+        "type": "blend",
+        "name": "Metal PSD stitch relief: shadows",
+        "mode": "multiply",
+        "opacity": 1,
+        "alpha": {
+          "x": 1346,
+          "y": 1537,
+          "w": 786,
+          "h": 194,
+          "type": "u8",
+          "offset": 28205843
+        },
+        "gray": {
+          "x": 1346,
+          "y": 1537,
+          "w": 786,
+          "h": 194,
+          "type": "u8",
+          "offset": 28358327
+        }
+      },
+      {
+        "type": "blend",
+        "name": "Metal PSD stitch relief: highlights",
+        "mode": "screen",
+        "opacity": 1,
+        "alpha": {
+          "x": 1348,
+          "y": 1537,
+          "w": 786,
+          "h": 194,
+          "type": "u8",
+          "offset": 28510811
+        },
+        "gray": {
+          "x": 1348,
+          "y": 1537,
+          "w": 786,
+          "h": 194,
+          "type": "u8",
+          "offset": 28663295
         }
       }
     ],
