@@ -40,8 +40,7 @@ const { FINISHES, decideListing } = require('./decide');
 const { rasterizeEngraving, randomPhone } = require('./engraving');
 const { fontList, warmFonts, resolveFontName, PHONE_FONT, DEFAULT_FONT } = require('./fonts');
 const catalog = require('./catalog');
-const { suggestNames } = require('./name-ideas-ollama');
-const { suggestNames: suggestNamesHaiku } = require('./name-ideas');
+const { suggestNames } = require('./name-ideas');
 const { listPresets } = require('./background');
 const lifestyle = require('./lifestyle');
 const { renderListing, readTemplate, readJson, backgroundPng } = require('./mockup/node-io');
@@ -362,8 +361,7 @@ async function handle(req, res) {
         || { label: (PATTERN_LABELS[path.basename(f)] || path.basename(f).replace(/\.[^.]+$/, '')), thumb: null, collection: null });
       const avoid = (url.searchParams.get('avoid') || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 40);
       if (!patterns.length) return sendJson(res, 400, { error: 'files is required' });
-      const suggester = url.searchParams.get('haiku') === '1' ? suggestNamesHaiku : suggestNames;
-      return sendJson(res, 200, await suggester(patterns, { avoid, fresh: url.searchParams.get('more') === '1' }));
+      return sendJson(res, 200, await suggestNames(patterns, { avoid, fresh: url.searchParams.get('more') === '1' }));
     }
 
     if (req.method === 'GET' && p === '/api/background.png') {

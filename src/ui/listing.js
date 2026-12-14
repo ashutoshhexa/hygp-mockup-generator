@@ -1039,7 +1039,6 @@
     const shown = state.ideas && state.ideas.key === files.join('|') ? state.ideas.names : [];
     const used = state.decision.listing.collars.map((c) => c.name).filter(Boolean);
     const q = new URLSearchParams({ files: files.join('|') });
-    if (isMetalReview()) q.set('haiku', '1');
     if (more) { q.set('more', '1'); q.set('avoid', [...new Set([...shown, ...used])].join(',')); }
     state.ideasLoading = true;
     renderNames();
