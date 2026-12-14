@@ -1042,6 +1042,15 @@
     if (plasticVersion && (!Number.isFinite(plasticVersion.adjustment) || plasticVersion.adjustment < -1 || plasticVersion.adjustment > 1)) {
       throw new Error(`Invalid plastic finish adjustment: ${plasticVersionId}`);
     }
+    const metalVersionId = opts.metalFinishVersion;
+    const metalVersion = metalVersionId == null
+      ? null
+      : (Lt.metalFinishVersions || []).find((version) => version.id === metalVersionId);
+    if (metalVersionId != null && !metalVersion) throw new Error(`Unknown metal finish version: ${metalVersionId}`);
+    if (metalVersion && (!Number.isFinite(metalVersion.adjustment) || metalVersion.adjustment < -1 || metalVersion.adjustment > 1)) {
+      throw new Error(`Invalid metal finish adjustment: ${metalVersionId}`);
+    }
+    const metalAdj = metalVersion ? metalVersion.adjustment : 0;
     const plasticVersionRamps = plasticVersion && plasticRamps
       ? Object.fromEntries(plasticRampNames.map((name) => [name, plasticRamps[name].map((rgb) => rgb.map((channel) => (
         plasticVersion.adjustment >= 0
@@ -1333,9 +1342,14 @@
           const px = (k % RW) + rx0, py = ((k / RW) | 0) + ry0, j = (py * W + px) * 4;
           if (plate.data[j + 3] > 0) {
             const pa = (plate.data[j + 3] / 255) * m;
-            R[k] += (plate.data[j] / 255 - R[k]) * pa;
-            G[k] += (plate.data[j + 1] / 255 - G[k]) * pa;
-            B[k] += (plate.data[j + 2] / 255 - B[k]) * pa;
+            let pr = plate.data[j] / 255, pg = plate.data[j + 1] / 255, pb = plate.data[j + 2] / 255;
+            if (metalAdj !== 0) {
+              if (metalAdj > 0) { pr += (1 - pr) * metalAdj; pg += (1 - pg) * metalAdj; pb += (1 - pb) * metalAdj; }
+              else { const f = 1 + metalAdj; pr *= f; pg *= f; pb *= f; }
+            }
+            R[k] += (pr - R[k]) * pa;
+            G[k] += (pg - G[k]) * pa;
+            B[k] += (pb - B[k]) * pa;
             continue;
           }
         }

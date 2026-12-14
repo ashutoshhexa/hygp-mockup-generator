@@ -45,6 +45,7 @@ self.onmessage = (event) => {
         background: get(msg.bgKey),
         finishBySlot: msg.finishBySlot,
         plasticFinishVersion: msg.plasticFinishVersion,
+        metalFinishVersion: msg.metalFinishVersion,
         engravingBySlot,
         mode: msg.mode,
         patternScale: msg.patternScale,

@@ -19,9 +19,10 @@
 
   const FIN_LABEL = { gold: 'Gold', rosegold: 'Rose gold', silver: 'Silver' };
   const PLASTIC_VERSION_KEY = 'hygp.plasticFinishVersions';
-  function loadPlasticVersions() {
+  const METAL_VERSION_KEY = 'hygp.metalFinishVersions';
+  function loadVersionMap(key) {
     try {
-      const saved = JSON.parse(localStorage.getItem(PLASTIC_VERSION_KEY) || '{}');
+      const saved = JSON.parse(localStorage.getItem(key) || '{}');
       return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
     } catch {
       return {};
@@ -54,7 +55,8 @@
     fonts: [], phoneFont: 'Roboto', presets: [], backgroundFiles: [], lifestyle: [], localPatterns: [],
     collections: [], collection: null, patternsBy: new Map(), search: '', loadingPatterns: false, patternError: '',
     applyTo: 'all', // 'all' | collar index: what pattern clicks and the size slider change
-    plasticFinishVersions: loadPlasticVersions(),
+    plasticFinishVersions: loadVersionMap(PLASTIC_VERSION_KEY),
+    metalFinishVersions: loadVersionMap(METAL_VERSION_KEY),
     openFonts: new Set(), // collar indexes whose lettering grid is open
   };
   const patternLabels = new Map();
@@ -230,10 +232,12 @@
     setBusy(true, firstDone ? 'Updating photo…' : 'Loading photo… the first time takes a moment');
     try {
       const plan = MockupPlan.planFrame(state.frame, state.template, state.decision, state.sideOrder);
-      const plasticFinishVersion = currentPlasticVersion(state.decision.listing.centerColor);
+      const plasticFinishVersion = currentFinishVersion(plasticVersions(), state.plasticFinishVersions, state.decision.listing.centerColor);
+      const metalFinishVersion = currentFinishVersion(metalVersions(), state.metalFinishVersions, state.decision.listing.centerColor);
       const r = await RenderClient.renderPlan(plan, state.template, state.decision.patternFile, {
         mode: 'final',
         plasticFinishVersion: plasticFinishVersion?.id,
+        metalFinishVersion: metalFinishVersion?.id,
       });
       if (r) {
         const c = $('#photo');
@@ -683,7 +687,7 @@
         : layered?.plasticTints || layered?.plasticFinishRamps
         ? 'Pick a color for the plastic buckle, adjuster, and metal D-ring. White pairs with a silver D-ring.'
         : 'Pick the buckle and hardware color.';
-      $('#finishBody').replaceChildren(...[el('p', { class: 'help' }, help), options, shadePicker(), plasticVersionPicker()].filter(Boolean));
+      $('#finishBody').replaceChildren(...[el('p', { class: 'help' }, help), options, shadePicker(), plasticVersionPicker(), metalVersionPicker()].filter(Boolean));
       return;
     }
     $('#finishBody').replaceChildren(
@@ -726,26 +730,25 @@
   function plasticVersions() {
     return state.template?.layered?.plasticFinishVersions || [];
   }
-  function currentPlasticVersion(finish) {
-    const versions = plasticVersions();
-    return versions.find((version) => version.id === state.plasticFinishVersions[finish])
+  function metalVersions() {
+    return state.template?.layered?.metalFinishVersions || [];
+  }
+  function currentFinishVersion(versions, savedMap, finish) {
+    return versions.find((version) => version.id === savedMap[finish])
       || versions.find((version) => version.adjustment === 0)
       || null;
   }
-  function versionColor(finish, version) {
-    const ramp = state.template.layered.plasticFinishRamps?.[finish];
+  function versionColor(ramp, stopIdx, version) {
     if (!ramp) return '#fff';
-    const color = ramp[185];
+    const color = ramp[Math.min(ramp.length - 1, stopIdx)];
     return `rgb(${color.map((channel) => Math.round(version.adjustment >= 0
       ? channel + (255 - channel) * version.adjustment
       : channel * (1 + version.adjustment))).join(' ')})`;
   }
-  function plasticVersionPicker() {
-    const versions = plasticVersions();
-    const finish = state.decision.listing.centerColor;
-    if (!versions.length || !state.template.layered.plasticFinishRamps?.[finish]) return null;
-    const selected = currentPlasticVersion(finish);
-    const options = el('div', { class: 'plastic-version-grid', role: 'radiogroup', 'aria-label': `${FIN_LABEL[finish]} plastic shade, lightest to darkest` },
+  function renderVersionPicker({ versions, savedMap, storageKey, ramp, stopIdx, finish, title, ariaLabel, groupLabel }) {
+    if (!versions.length || !ramp) return null;
+    const selected = currentFinishVersion(versions, savedMap, finish);
+    const options = el('div', { class: 'plastic-version-grid', role: 'radiogroup', 'aria-label': groupLabel },
       versions.map((version, index) => el('button', {
         class: `plastic-version ${version.id === selected?.id ? 'on' : ''}`,
         type: 'button',
@@ -753,19 +756,48 @@
         'aria-checked': String(version.id === selected?.id),
         'aria-label': `Option ${index + 1}, ${version.label}`,
         onclick: () => {
-          state.plasticFinishVersions[finish] = version.id;
-          try { localStorage.setItem(PLASTIC_VERSION_KEY, JSON.stringify(state.plasticFinishVersions)); } catch { /* private window */ }
+          savedMap[finish] = version.id;
+          try { localStorage.setItem(storageKey, JSON.stringify(savedMap)); } catch { /* private window */ }
           renderFinish();
           render();
         },
       },
-      el('span', { class: 'plastic-version-swatch', style: `background-color:${versionColor(finish, version)}` }),
+      el('span', { class: 'plastic-version-swatch', style: `background-color:${versionColor(ramp, stopIdx, version)}` }),
       el('strong', {}, `Option ${index + 1}`),
       el('small', {}, version.label))));
-    return el('section', { class: 'plastic-version-picker', 'aria-label': 'Plastic finish approval options' },
-      el('p', { class: 'label' }, 'Plastic shade options · light to dark'),
+    return el('section', { class: 'plastic-version-picker', 'aria-label': ariaLabel },
+      el('p', { class: 'label' }, title),
       el('p', { class: 'help' }, 'Preview-only variations for approval. They do not change the saved production colors.'),
       options);
+  }
+  function plasticVersionPicker() {
+    const finish = state.decision.listing.centerColor;
+    return renderVersionPicker({
+      versions: plasticVersions(),
+      savedMap: state.plasticFinishVersions,
+      storageKey: PLASTIC_VERSION_KEY,
+      ramp: state.template?.layered?.plasticFinishRamps?.[finish],
+      stopIdx: 185,
+      finish,
+      title: 'Plastic shade options · light to dark',
+      ariaLabel: 'Plastic finish approval options',
+      groupLabel: `${FIN_LABEL[finish]} plastic shade, lightest to darkest`,
+    });
+  }
+  function metalVersionPicker() {
+    const finish = state.decision.listing.centerColor;
+    const ramp = state.template?.layered?.finishRamps?.[finish];
+    return renderVersionPicker({
+      versions: metalVersions(),
+      savedMap: state.metalFinishVersions,
+      storageKey: METAL_VERSION_KEY,
+      ramp,
+      stopIdx: ramp ? Math.round(0.82 * (ramp.length - 1)) : 0,
+      finish,
+      title: 'Metal buckle shade options · light to dark',
+      ariaLabel: 'Metal buckle finish approval options',
+      groupLabel: `${FIN_LABEL[finish]} metal buckle shade, lightest to darkest`,
+    });
   }
 
   /* ---------------- 3. names ---------------- */
