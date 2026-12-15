@@ -454,19 +454,54 @@
     dlg.showModal();
   }
 
+  function finishOptionInfo(versions, savedMap, finish, name) {
+    const selected = currentFinishVersion(versions, savedMap, finish);
+    const idx = selected ? versions.findIndex((v) => v.id === selected.id) : -1;
+    return {
+      label: idx >= 0 ? `option-${idx + 1} (${selected.label.toLowerCase()})` : null,
+      tag: idx >= 0 ? `${name}-option-${idx + 1}` : name,
+    };
+  }
+
   function reviewCaptionMeta() {
     const product = reviewState.product === 'dog' ? 'dog collar' : 'cat collar';
     const finish = state.decision.listing.centerColor;
-    const isPlastic = !!state.template?.layered?.plasticFinishRamps?.[finish];
-    const versions = isPlastic ? plasticVersions() : metalVersions();
-    const savedMap = isPlastic ? state.plasticFinishVersions : state.metalFinishVersions;
-    const selected = currentFinishVersion(versions, savedMap, finish);
-    const idx = selected ? versions.findIndex((v) => v.id === selected.id) : -1;
-    const finishName = isPlastic && finish === 'silver' ? 'white' : finish;
-    const finishLine = idx >= 0 ? `${finishName}: option-${idx + 1} (${selected.label.toLowerCase()})` : finishName;
-    const fileTag = idx >= 0 ? `${reviewTemplate()}-${finishName}-option-${idx + 1}` : `${reviewTemplate()}-${finishName}`;
+    const layered = state.template?.layered;
+    const pVersions = plasticVersions();
+    const mVersions = metalVersions();
+    const hasPlastic = pVersions.length > 0 && !!layered?.plasticFinishRamps?.[finish];
+    const hasMetal = mVersions.length > 0 && !!layered?.finishRamps?.[finish];
     const view = isMetalReview() ? ' - ' + reviewViewLabel() : '';
-    return { lines: [`variant - ${product} - ${reviewState.buckle}${view}`, finishLine], fileTag };
+    const variantLine = `variant - ${product} - ${reviewState.buckle}${view}`;
+
+    if (hasPlastic && hasMetal) {
+      const plasticName = finish === 'silver' ? 'white' : finish;
+      const p = finishOptionInfo(pVersions, state.plasticFinishVersions, finish, plasticName);
+      const m = finishOptionInfo(mVersions, state.metalFinishVersions, finish, finish);
+      return {
+        lines: [
+          variantLine,
+          `plastic (${plasticName}): ${p.label || plasticName}`,
+          `metal (${finish}): ${m.label || finish}`,
+        ],
+        fileTag: `${reviewTemplate()}-plastic-${p.tag}-metal-${m.tag}`,
+      };
+    }
+
+    const usePlastic = hasPlastic;
+    const finishName = usePlastic && finish === 'silver' ? 'white' : finish;
+    const opt = hasPlastic || hasMetal
+      ? finishOptionInfo(
+          usePlastic ? pVersions : mVersions,
+          usePlastic ? state.plasticFinishVersions : state.metalFinishVersions,
+          finish,
+          finishName,
+        )
+      : { label: null, tag: finishName };
+    return {
+      lines: [variantLine, opt.label ? `${finishName}: ${opt.label}` : finishName],
+      fileTag: `${reviewTemplate()}-${opt.tag}`,
+    };
   }
 
   function withReviewCaption(src) {
