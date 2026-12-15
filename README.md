@@ -37,6 +37,18 @@ node src/run.js --decision decisions/preview.json --mode uv   # print-direction 
 Per-collar patterns: set `collarPatterns: [left, middle, right]` on a decision (or use "Different per collar" in
 the UI). Empty entries fall back to `patternFile`. The leash uses the middle collar's pattern.
 
+## Metal dog collar review
+
+Open `/review?buckle=metal&view=a` or `/review?buckle=metal&view=c`.
+Under **Buckle / Hardware**, choose Front A, Front C, or the earlier Angled view.
+Each front view has its own reflections and supports all three finishes and six shades.
+The source PSD link downloads the local editable master with white webbing and gold visible.
+To export the selected pattern and shade, use **Download photo**.
+
+The two PSDs are local files in `poc/templates/dog-collar-metal-front/` and are
+ignored by Git. Rebuild them from the prepared front passes and finish plates with
+`node export/build_dog_metal_front.mjs` in the sibling research-ps repo.
+
 ## Cat collar listing photos
 
 Start Studio with `npm run studio` and open `/cat-collar`. The View picker has **Plastic**,

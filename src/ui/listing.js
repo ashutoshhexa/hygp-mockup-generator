@@ -99,18 +99,37 @@
   const params = new URLSearchParams(location.search);
   const reviewProduct = params.get('product') === 'cat' ? 'cat' : 'dog';
   const reviewBucklesFor = (prod) => (prod === 'cat' ? CAT_BUCKLES : DOG_BUCKLES);
+  const metalViews = { a: 'Front A', c: 'Front C', angled: 'Angled' };
   const reviewState = {
     product: reviewProduct,
+    metalView: Object.hasOwn(metalViews, params.get('view')) ? params.get('view') : 'a',
     buckle: Object.hasOwn(reviewBucklesFor(reviewProduct), params.get('buckle')) ? params.get('buckle') : 'plastic',
   };
-  const reviewTemplate = () => (reviewState.product === 'dog'
-    ? (reviewState.buckle === 'metal' ? 'dog-collar-metal' : 'plastic-blender-preview')
-    : `cat-collar-${reviewState.buckle}`);
+  const dogMetal = () => review && reviewState.product === 'dog' && reviewState.buckle === 'metal';
+  const reviewTemplate = () => {
+    if (reviewState.product === 'cat') return `cat-collar-${reviewState.buckle}`;
+    if (!dogMetal()) return 'plastic-blender-preview';
+    return reviewState.metalView === 'angled' ? 'dog-collar-metal' : `dog-collar-metal-front-${reviewState.metalView}`;
+  };
   const reviewLabel = () => (reviewState.product === 'dog'
-    ? `Dog collar · ${DOG_BUCKLES[reviewState.buckle]}`
+    ? `Dog collar · ${DOG_BUCKLES[reviewState.buckle]}${dogMetal() ? ' · ' + metalViews[reviewState.metalView] : ''}`
     : `Cat collar · ${CAT_BUCKLES[reviewState.buckle]}`);
   const isBreakaway = () => (cat && buckleKey === 'breakaway') || (review && reviewState.product === 'cat' && reviewState.buckle === 'breakaway');
   const isMetalReview = () => review && reviewState.buckle === 'metal';
+  function metalViewPicker() {
+    if (!dogMetal()) return null;
+    const selected = reviewState.metalView;
+    const views = el('div', { class: 'seg full', role: 'radiogroup', 'aria-label': 'Metal collar view' },
+      Object.entries(metalViews).map(([key, label]) => el('button', {
+        type: 'button', role: 'radio', class: key === selected ? 'on' : '',
+        'aria-checked': String(key === selected),
+        onclick: () => { if (key !== reviewState.metalView) applyReviewSelection({ metalView: key }); },
+      }, label)));
+    const psd = reviewTemplate() + '.psd';
+    return el('div', { class: 'field' }, el('span', { class: 'label' }, 'Metal collar view'), views,
+      selected !== 'angled' && el('a', { class: 'help', download: psd, href: '/files/poc/templates/dog-collar-metal-front/' + psd },
+        `Download ${metalViews[selected]} source PSD`));
+  }
   const reviewBuckleSection = () => {
     if (!review) return null;
     const buckles = reviewBucklesFor(reviewState.product);
@@ -438,7 +457,8 @@
     const finishName = isPlastic && finish === 'silver' ? 'white' : finish;
     const finishLine = idx >= 0 ? `${finishName}: option-${idx + 1} (${selected.label.toLowerCase()})` : finishName;
     const fileTag = idx >= 0 ? `${reviewTemplate()}-${finishName}-option-${idx + 1}` : `${reviewTemplate()}-${finishName}`;
-    return { lines: [`variant - ${product} - ${reviewState.buckle}`, finishLine], fileTag };
+    const view = dogMetal() ? ' - ' + metalViews[reviewState.metalView] : '';
+    return { lines: [`variant - ${product} - ${reviewState.buckle}${view}`, finishLine], fileTag };
   }
 
   function withReviewCaption(src) {
@@ -802,7 +822,7 @@
         : layered?.plasticTints || layered?.plasticFinishRamps
         ? 'Pick a color for the plastic buckle, adjuster, and metal D-ring. White pairs with a silver D-ring.'
         : 'Pick the buckle and hardware color.';
-      $('#finishBody').replaceChildren(...[reviewBuckleSection(), el('p', { class: 'help' }, help), options, review ? null : shadePicker(), plasticVersionPicker(), metalVersionPicker()].filter(Boolean));
+      $('#finishBody').replaceChildren(...[reviewBuckleSection(), metalViewPicker(), el('p', { class: 'help' }, help), options, review ? null : shadePicker(), plasticVersionPicker(), metalVersionPicker()].filter(Boolean));
       return;
     }
     $('#finishBody').replaceChildren(
@@ -1109,6 +1129,7 @@
     const q = new URLSearchParams();
     if (reviewState.product !== 'dog') q.set('product', reviewState.product);
     if (reviewState.buckle !== 'plastic') q.set('buckle', reviewState.buckle);
+    if (dogMetal()) q.set('view', reviewState.metalView);
     const qs = q.toString();
     history.replaceState(null, '', qs ? `/review?${qs}` : '/review');
     const tplId = reviewTemplate();
@@ -1116,7 +1137,9 @@
     renderProduct();
     setBusy(true, 'Loading product…');
     try {
-      state.template = await api(`/api/templates/${tplId}`);
+      const template = await api(`/api/templates/${tplId}`);
+      if (tplId !== reviewTemplate()) return;
+      state.template = template;
       $('#orig').removeAttribute('src');
       if (!$('#compare').hidden) loadOrigImage();
       state.frame = { id: 'review', label, template: tplId, background: 'decision' };
@@ -1273,6 +1296,7 @@
       if (review) {
         $('#stepProduct').hidden = false;
         $('#stepProduct').open = true;
+        if (dogMetal()) $('#stepFinish').open = true;
         $('#stepPattern').open = false;
         $('#stepFinish summary .t').textContent = isBreakaway() ? 'Hardware finish' : 'Buckle / Hardware';
         updateReviewSteps();
