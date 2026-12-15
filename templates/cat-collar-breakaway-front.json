@@ -48,7 +48,7 @@
   "layered": {
     "below": "poc/templates/cat-collar-breakaway-front/below-front-c.png",
     "bin": "poc/templates/cat-collar-breakaway-front/layers-front-c.bin",
-    "binBytes": 38648522,
+    "binBytes": 38928074,
     "finishRamps": {
       "silver": [
         [
@@ -4092,166 +4092,6 @@
       },
       {
         "type": "fill",
-        "name": "Stitches (0,0,0)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          0,
-          0,
-          0
-        ],
-        "alpha": {
-          "x": 1957,
-          "y": 1508,
-          "w": 215,
-          "h": 272,
-          "type": "u8",
-          "offset": 16450247
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (255,0,0)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          255,
-          0,
-          0
-        ],
-        "alpha": {
-          "x": 2131,
-          "y": 1534,
-          "w": 41,
-          "h": 116,
-          "type": "u8",
-          "offset": 16445491
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (0,255,0)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          0,
-          255,
-          0
-        ],
-        "alpha": {
-          "x": 1957,
-          "y": 1508,
-          "w": 215,
-          "h": 272,
-          "type": "u8",
-          "offset": 16387011
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (255,255,0)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          255,
-          255,
-          0
-        ],
-        "alpha": {
-          "x": 1957,
-          "y": 1508,
-          "w": 215,
-          "h": 272,
-          "type": "u8",
-          "offset": 16328531
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (0,0,255)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          0,
-          0,
-          255
-        ],
-        "alpha": {
-          "x": 2131,
-          "y": 1584,
-          "w": 1,
-          "h": 1,
-          "type": "u8",
-          "offset": 16328530
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (255,0,255)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          255,
-          0,
-          255
-        ],
-        "alpha": {
-          "x": 2169,
-          "y": 1649,
-          "w": 1,
-          "h": 1,
-          "type": "u8",
-          "offset": 16328529
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (0,255,255)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          0,
-          255,
-          255
-        ],
-        "alpha": {
-          "x": 2130,
-          "y": 1693,
-          "w": 39,
-          "h": 36,
-          "type": "u8",
-          "offset": 16327125
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (255,255,255)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          255,
-          255,
-          255
-        ],
-        "alpha": {
-          "x": 1957,
-          "y": 1508,
-          "w": 215,
-          "h": 272,
-          "type": "u8",
-          "offset": 16268645
-        }
-      },
-      {
-        "type": "fill",
         "name": "Buckle (0,0,0)",
         "role": "breakaway",
         "slot": "collar",
@@ -4726,6 +4566,50 @@
           "h": 548,
           "type": "u8",
           "offset": 36295410
+        }
+      },
+      {
+        "type": "blend",
+        "name": "Metal PSD stitch relief: shadows",
+        "mode": "multiply",
+        "opacity": 1,
+        "alpha": {
+          "x": 1938,
+          "y": 1508,
+          "w": 256,
+          "h": 273,
+          "type": "u8",
+          "offset": 38648522
+        },
+        "gray": {
+          "x": 1938,
+          "y": 1508,
+          "w": 256,
+          "h": 273,
+          "type": "u8",
+          "offset": 38718410
+        }
+      },
+      {
+        "type": "blend",
+        "name": "Metal PSD stitch relief: highlights",
+        "mode": "screen",
+        "opacity": 1,
+        "alpha": {
+          "x": 1938,
+          "y": 1508,
+          "w": 256,
+          "h": 273,
+          "type": "u8",
+          "offset": 38788298
+        },
+        "gray": {
+          "x": 1938,
+          "y": 1508,
+          "w": 256,
+          "h": 273,
+          "type": "u8",
+          "offset": 38858186
         }
       }
     ],

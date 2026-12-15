@@ -48,7 +48,7 @@
   "layered": {
     "below": "poc/templates/cat-collar-metal-front/below-front-c.png",
     "bin": "poc/templates/cat-collar-metal-front/layers-front-c.bin",
-    "binBytes": 35370382,
+    "binBytes": 35644702,
     "finishRamps": {
       "silver": [
         [
@@ -4092,146 +4092,6 @@
       },
       {
         "type": "fill",
-        "name": "Stitches (0,0,0)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          0,
-          0,
-          0
-        ],
-        "alpha": {
-          "x": 1953,
-          "y": 1495,
-          "w": 211,
-          "h": 269,
-          "type": "u8",
-          "offset": 13695614
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (255,0,0)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          255,
-          0,
-          0
-        ],
-        "alpha": {
-          "x": 2161,
-          "y": 1715,
-          "w": 1,
-          "h": 1,
-          "type": "u8",
-          "offset": 13695613
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (0,255,0)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          0,
-          255,
-          0
-        ],
-        "alpha": {
-          "x": 1953,
-          "y": 1495,
-          "w": 211,
-          "h": 269,
-          "type": "u8",
-          "offset": 13638854
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (255,255,0)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          255,
-          255,
-          0
-        ],
-        "alpha": {
-          "x": 1953,
-          "y": 1495,
-          "w": 211,
-          "h": 269,
-          "type": "u8",
-          "offset": 13582095
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (0,0,255)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          0,
-          0,
-          255
-        ],
-        "alpha": {
-          "x": 1954,
-          "y": 1647,
-          "w": 3,
-          "h": 4,
-          "type": "u8",
-          "offset": 13582083
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (0,255,255)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          0,
-          255,
-          255
-        ],
-        "alpha": {
-          "x": 1956,
-          "y": 1579,
-          "w": 207,
-          "h": 122,
-          "type": "u8",
-          "offset": 13556829
-        }
-      },
-      {
-        "type": "fill",
-        "name": "Stitches (255,255,255)",
-        "role": "thread",
-        "slot": "collar",
-        "opacity": 1,
-        "color": [
-          255,
-          255,
-          255
-        ],
-        "alpha": {
-          "x": 1953,
-          "y": 1495,
-          "w": 211,
-          "h": 269,
-          "type": "u8",
-          "offset": 13500070
-        }
-      },
-      {
-        "type": "fill",
         "name": "Buckle and Tri-glide and D-ring (0,0,0)",
         "role": "metal",
         "slot": "collar",
@@ -4545,6 +4405,50 @@
           "h": 542,
           "type": "u8",
           "offset": 33110242
+        }
+      },
+      {
+        "type": "blend",
+        "name": "Metal PSD stitch relief: shadows",
+        "mode": "multiply",
+        "opacity": 1,
+        "alpha": {
+          "x": 1933,
+          "y": 1495,
+          "w": 254,
+          "h": 270,
+          "type": "u8",
+          "offset": 35370382
+        },
+        "gray": {
+          "x": 1933,
+          "y": 1495,
+          "w": 254,
+          "h": 270,
+          "type": "u8",
+          "offset": 35438962
+        }
+      },
+      {
+        "type": "blend",
+        "name": "Metal PSD stitch relief: highlights",
+        "mode": "screen",
+        "opacity": 1,
+        "alpha": {
+          "x": 1933,
+          "y": 1495,
+          "w": 254,
+          "h": 270,
+          "type": "u8",
+          "offset": 35507542
+        },
+        "gray": {
+          "x": 1933,
+          "y": 1495,
+          "w": 254,
+          "h": 270,
+          "type": "u8",
+          "offset": 35576122
         }
       }
     ],

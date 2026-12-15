@@ -53,7 +53,7 @@
   "layered": {
     "below": "poc/templates/dog-collar-plastic-front/below-front-c.png",
     "bin": "poc/templates/dog-collar-plastic-front/layers-front-c.bin",
-    "binBytes": 34801096,
+    "binBytes": 35079736,
     "plasticFinishRamps": {
       "silver": [
         [
@@ -8472,6 +8472,50 @@
           "h": 541,
           "type": "u8",
           "offset": 32509420
+        }
+      },
+      {
+        "type": "blend",
+        "name": "Metal PSD stitch relief: shadows",
+        "mode": "multiply",
+        "opacity": 1,
+        "alpha": {
+          "x": 1935,
+          "y": 1501,
+          "w": 258,
+          "h": 270,
+          "type": "u8",
+          "offset": 34801096
+        },
+        "gray": {
+          "x": 1935,
+          "y": 1501,
+          "w": 258,
+          "h": 270,
+          "type": "u8",
+          "offset": 34870756
+        }
+      },
+      {
+        "type": "blend",
+        "name": "Metal PSD stitch relief: highlights",
+        "mode": "screen",
+        "opacity": 1,
+        "alpha": {
+          "x": 1935,
+          "y": 1501,
+          "w": 258,
+          "h": 270,
+          "type": "u8",
+          "offset": 34940416
+        },
+        "gray": {
+          "x": 1935,
+          "y": 1501,
+          "w": 258,
+          "h": 270,
+          "type": "u8",
+          "offset": 35010076
         }
       }
     ],
