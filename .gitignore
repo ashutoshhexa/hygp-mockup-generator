@@ -7,6 +7,7 @@ poc/out/
 # Large reference PSDs stay local. Studio source PSDs listed here are versioned with their runtime assets.
 *.psd
 !/poc/templates/plastic-blender-preview/plastic-editable.psd
+!/poc/templates/dog-collar-plastic-front/dog-collar-plastic-front.psd
 !/poc/templates/cat-collar-*/cat-collar-*.psd
 !/poc/templates/martingale-collar/martingale-collar.psd
 !/poc/templates/martingale-collar-*/martingale-collar-*.psd

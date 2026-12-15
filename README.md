@@ -40,7 +40,8 @@ the UI). Empty entries fall back to `patternFile`. The leash uses the middle col
 ## Metal dog collar review
 
 Open `/review?buckle=metal&view=a` or `/review?buckle=metal&view=c`.
-Under **Buckle / Hardware**, choose Front A, Front C, or the earlier Angled view.
+Under **Buckle / Hardware**, choose Front A or Front C. The same choices are
+available for the metal cat collar with `product=cat` in the URL.
 Each front view has its own reflections and supports all three finishes and six shades.
 The source PSD link downloads the local editable master with white webbing and gold visible.
 To export the selected pattern and shade, use **Download photo**.

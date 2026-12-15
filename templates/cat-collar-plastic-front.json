@@ -1,7 +1,7 @@
 {
   "id": "cat-collar-plastic-front",
   "name": "Cat collar (plastic) â€” Front",
-  "base": "poc/templates/cat-collar-plastic-front/photo-studio-3000-photo-stitch.png",
+  "base": "poc/templates/cat-collar-plastic-front/photo-front-c.png",
   "width": 3000,
   "height": 3000,
   "renderScale": 1,
@@ -39,9 +39,7 @@
         "Webbing weave: thread shadows",
         "Webbing weave: thread highlights",
         "Webbing lighting: soft studio reflection",
-        "Webbing lighting: key and contact shadows",
-        "Metal PSD stitch relief: shadows",
-        "Metal PSD stitch relief: highlights"
+        "Webbing lighting: key and contact shadows"
       ]
     }
   },
@@ -53,9 +51,9 @@
     }
   },
   "layered": {
-    "below": "poc/templates/cat-collar-plastic-front/below-studio-3000-photo-stitch.png",
-    "bin": "poc/templates/cat-collar-plastic-front/layers-studio-3000-photo-stitch.bin",
-    "binBytes": 35047331,
+    "below": "poc/templates/cat-collar-plastic-front/below-front-c.png",
+    "bin": "poc/templates/cat-collar-plastic-front/layers-front-c.bin",
+    "binBytes": 34798887,
     "plasticFinishRamps": {
       "silver": [
         [
@@ -7784,6 +7782,38 @@
         ]
       ]
     },
+    "metalFinishVersions": [
+      {
+        "id": "lightest",
+        "label": "Lightest",
+        "adjustment": 0.2
+      },
+      {
+        "id": "lighter",
+        "label": "Lighter",
+        "adjustment": 0.12
+      },
+      {
+        "id": "light",
+        "label": "Light",
+        "adjustment": 0.06
+      },
+      {
+        "id": "current",
+        "label": "Current",
+        "adjustment": 0
+      },
+      {
+        "id": "deeper",
+        "label": "Deeper",
+        "adjustment": -0.06
+      },
+      {
+        "id": "darkest",
+        "label": "Darkest",
+        "adjustment": -0.12
+      }
+    ],
     "stack": [
       {
         "type": "fill",
@@ -8326,7 +8356,7 @@
           "w": 2118,
           "h": 541,
           "type": "u8",
-          "offset": 33901493
+          "offset": 33653049
         },
         "inBlack": 15,
         "inWhite": 255,
@@ -8443,53 +8473,14 @@
           "type": "u8",
           "offset": 32507211
         }
-      },
-      {
-        "type": "blend",
-        "name": "Metal PSD stitch relief: shadows",
-        "mode": "multiply",
-        "opacity": 1,
-        "alpha": {
-          "x": 1934,
-          "y": 1503,
-          "w": 233,
-          "h": 266,
-          "type": "u8",
-          "offset": 33653049
-        },
-        "gray": {
-          "x": 1934,
-          "y": 1503,
-          "w": 233,
-          "h": 266,
-          "type": "u8",
-          "offset": 33715027
-        }
-      },
-      {
-        "type": "blend",
-        "name": "Metal PSD stitch relief: highlights",
-        "mode": "screen",
-        "opacity": 1,
-        "alpha": {
-          "x": 1935,
-          "y": 1503,
-          "w": 234,
-          "h": 266,
-          "type": "u8",
-          "offset": 33777005
-        },
-        "gray": {
-          "x": 1935,
-          "y": 1503,
-          "w": 234,
-          "h": 266,
-          "type": "u8",
-          "offset": 33839249
-        }
       }
     ],
-    "engravings": []
+    "engravings": [],
+    "metalPlates": {
+      "gold": "poc/templates/cat-collar-plastic-front/front-c-gold.png",
+      "silver": "poc/templates/cat-collar-plastic-front/front-c-silver.png",
+      "rosegold": "poc/templates/cat-collar-plastic-front/front-c-rosegold.png"
+    }
   },
   "layers": []
 }
