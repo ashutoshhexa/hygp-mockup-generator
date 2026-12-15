@@ -104,7 +104,7 @@
     buckle: Object.hasOwn(reviewBucklesFor(reviewProduct), params.get('buckle')) ? params.get('buckle') : 'plastic',
   };
   const reviewTemplate = () => (reviewState.product === 'dog'
-    ? (reviewState.buckle === 'metal' ? 'single-collar-side' : 'plastic-blender-preview')
+    ? (reviewState.buckle === 'metal' ? 'dog-collar-metal' : 'plastic-blender-preview')
     : `cat-collar-${reviewState.buckle}`);
   const reviewLabel = () => (reviewState.product === 'dog'
     ? `Dog collar · ${DOG_BUCKLES[reviewState.buckle]}`

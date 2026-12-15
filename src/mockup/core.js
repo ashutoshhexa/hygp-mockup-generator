@@ -1430,6 +1430,21 @@
       }
     }
 
+    const webbingBrightnessGain = template.webbingBrightnessGain || 1;
+    if (mode !== 'mask' && webbingBrightnessGain > 1) {
+      for (const op of Lt.stack) {
+        if (op.type !== 'pattern') continue;
+        const A = u8(op.alpha);
+        each(op.alpha, (k, i) => {
+          const a = A[i] / 255;
+          if (a <= 0) return;
+          R[k] = R[k] + (clamp(R[k] * webbingBrightnessGain, 0, 1) - R[k]) * a;
+          G[k] = G[k] + (clamp(G[k] * webbingBrightnessGain, 0, 1) - G[k]) * a;
+          B[k] = B[k] + (clamp(B[k] * webbingBrightnessGain, 0, 1) - B[k]) * a;
+        });
+      }
+    }
+
     for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) {
       const j = ((y + ry0) * W + x + rx0) * 4, k = y * RW + x;
       od[j] = R[k] * 255; od[j + 1] = G[k] * 255; od[j + 2] = B[k] * 255;
