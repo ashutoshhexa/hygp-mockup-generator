@@ -982,6 +982,26 @@
   }
 
   /**
+   * Engraving slot given as a plate (four [x, y] photo corners in reading order: top-left,
+   * top-right, bottom-right, bottom-left of the text) instead of baked alpha/uv in layers.bin.
+   * Used by templates whose PSD has no engraving layer. Same fields as a baked slot, plus the pixels.
+   */
+  function plateSlot(op) {
+    const xs = op.plate.map((p) => p[0]), ys = op.plate.map((p) => p[1]);
+    const x = Math.floor(Math.min(...xs)), y = Math.floor(Math.min(...ys));
+    const w = Math.ceil(Math.max(...xs)) - x, h = Math.ceil(Math.max(...ys)) - y, n = w * h;
+    const [cw, ch] = op.content;
+    const inv = quadInverse(op.plate);
+    const alphaData = new Uint8Array(n), uvData = new Float32Array(n * 2);
+    for (let i = 0; i < n; i++) {
+      const [u, v] = inv(x + (i % w) + 0.5, y + Math.floor(i / w) + 0.5);
+      if (u < 0 || v < 0 || u > 1 || v > 1) continue;
+      alphaData[i] = 255; uvData[i] = u * cw; uvData[n + i] = v * ch;
+    }
+    return { ...op, alpha: { x, y, w, h }, uv: { x, y, w, h, su: 1, sv: 1 }, alphaData, uvData };
+  }
+
+  /**
    * Replays a PSD's layer stack (see src/tools/import-psd.js):
    * below -> collar fills / warped pattern pieces / metal / thread -> overlay shading -> engraving.
    * opts.below: baked background (RGBA), opts.layerData: Uint8Array of layers.bin
@@ -998,7 +1018,8 @@
     const od = out.data, bd = below.data;
     const tmp = [0, 0, 0, 0];
 
-    const all = [...Lt.stack, ...Lt.overlay, ...Lt.engravings];
+    const engravings = Lt.engravings.map((op) => (op.plate ? plateSlot(op) : op));
+    const all = [...Lt.stack, ...Lt.overlay, ...engravings];
     const boxes = all.map((o) => o.alpha || o.mask).filter(Boolean);
     const rx0 = Math.min(...boxes.map((b) => b.x)), ry0 = Math.min(...boxes.map((b) => b.y));
     const rx1 = Math.max(...boxes.map((b) => b.x + b.w)), ry1 = Math.max(...boxes.map((b) => b.y + b.h));
@@ -1373,9 +1394,9 @@
     } // end of cached stage
 
     // 4. engraving: the text image is fitted into the PSD's warped slot and laser-marked in
-    for (const op of Lt.engravings) {
+    for (const op of engravings) {
       if (mode === 'mask') {
-        const A = u8(op.alpha);
+        const A = op.alphaData || u8(op.alpha);
         each(op.alpha, (k, i) => {
           const a = (A[i] / 255) * 0.35;
           if (a > 0) { R[k] += (1 - R[k]) * a; G[k] += (0.85 - G[k]) * a; B[k] += (0 - B[k]) * a; }
@@ -1384,7 +1405,7 @@
       }
       const eng = opts.engravingBySlot && opts.engravingBySlot[op.slot];
       if (!eng) continue;
-      const A = u8(op.alpha), UV = u16(op.uv), n = op.uv.w * op.uv.h;
+      const A = op.alphaData || u8(op.alpha), UV = op.uvData || u16(op.uv), n = op.uv.w * op.uv.h;
       const [cw, chh] = op.content;
       const fit = Math.min((cw * 0.94) / eng.width, (chh * 0.94) / eng.height);
       const ox = (cw - eng.width * fit) / 2, oy = (chh - eng.height * fit) / 2;
@@ -1535,5 +1556,5 @@
     return opts.template?.layered ? renderLayered(opts) : render(opts);
   };
 
-  return { render: renderAny, renderLayered, repeatTransform, uvChecker, FINISH_RAMPS, densifyRungs, quadInverse, squareFrame, extendPhotoRows };
+  return { render: renderAny, renderLayered, plateSlot, repeatTransform, uvChecker, FINISH_RAMPS, densifyRungs, quadInverse, squareFrame, extendPhotoRows };
 });

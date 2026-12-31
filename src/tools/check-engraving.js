@@ -3,7 +3,8 @@
 /**
  * Check the engraving on every buckle of the single-collar views, with real lettering.
  *
- *   node src/tools/check-engraving.js [templateId ...]      (default: templates/single-collar*.json)
+ *   node src/tools/check-engraving.js [templateId ...]      (default: templates/single-collar*.json
+ *                                                           and every template with an engraving "plate")
  *
  * For each engraving slot it reports, from the template's own data:
  *   - the direction the name reads in and the direction the lines step in (engraving-axes.js),
@@ -21,7 +22,7 @@ const sharp = require('sharp');
 const { fromRoot } = require('../paths');
 const plan = require('../mockup/plan');
 const { renderFrame, readTemplate } = require('../mockup/node-io');
-const { repeatTransform } = require('../mockup/core');
+const { repeatTransform, plateSlot } = require('../mockup/core');
 const { axesFromUV, axesProblems } = require('./engraving-axes');
 
 const NAMES = [{ name: 'Frosty', phone: '419-555-0173' }, { name: 'Maximilian Barkington', phone: '419-555-0173' }];
@@ -42,8 +43,9 @@ function slotData(template, bin) {
       return m;
     };
   };
-  return template.layered.engravings.map((op) => {
-    const A = u8(op.alpha), U = u16(op.uv), n = op.uv.w * op.uv.h, metal = metalAt(op.slot);
+  return template.layered.engravings.map((slot) => {
+    const op = slot.plate ? plateSlot(slot) : slot;
+    const A = op.alphaData || u8(op.alpha), U = op.uvData || u16(op.uv), n = op.uv.w * op.uv.h, metal = metalAt(op.slot);
     const pts = [];
     let sum = 0, on = 0;
     for (let y = 0; y < op.uv.h; y += 2) for (let x = 0; x < op.uv.w; x += 2) {
@@ -93,7 +95,8 @@ async function renderWith(templateId, template, names) {
 
 async function main() {
   const ids = process.argv.slice(2).length ? process.argv.slice(2)
-    : fs.readdirSync(fromRoot('templates')).filter((f) => /^single-collar.*\.json$/.test(f)).map((f) => f.replace(/\.json$/, '')).sort();
+    : fs.readdirSync(fromRoot('templates')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).sort()
+      .filter((id) => id.startsWith('single-collar') || (JSON.parse(fs.readFileSync(fromRoot('templates', `${id}.json`), 'utf8')).layered?.engravings || []).some((op) => op.plate));
   fs.mkdirSync(OUT, { recursive: true });
   const surfaces = JSON.parse(fs.readFileSync(fromRoot('templates', 'engraving-surfaces.json'), 'utf8'));
   const rows = [];

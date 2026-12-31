@@ -222,6 +222,10 @@ node --max-old-space-size=12000 src/tools/import-psd.js "poc/templates/<file>.ps
   reading order: the text's top-left, top-right, bottom-right, bottom-left) and re-import. The importer stops on any
   slot that would put text sideways, upside down or mirrored. `node src/tools/check-engraving.js` renders every
   single-collar view with real lettering and writes `out/engraving-check/sheet.png`; it exits 1 if a slot fails.
+- When the PSD has no engraving layer at all (the metal front views on `/review`), the template's `layered.engravings`
+  entry carries the plate itself: `plate`, four photo corners in the same reading order, and `content`, the plate's
+  size. The renderer maps the text onto it, so `layers.bin` does not change. Re-importing the template drops the
+  entry; add it back. `check-engraving.js` checks these templates too.
 
 The **Two collars, flat and open** view uses Creatsy PSD (7) in the project root. Its two object groups
 are imported as separate collars. The comparison image uses plain white webbing and silver hardware,

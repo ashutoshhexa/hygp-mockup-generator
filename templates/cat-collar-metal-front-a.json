@@ -4452,7 +4452,35 @@
         }
       }
     ],
-    "engravings": [],
+    "engravings": [
+      {
+        "type": "engrave",
+        "name": "Engraving plate",
+        "slot": "collar",
+        "content": [
+          680,
+          540
+        ],
+        "plate": [
+          [
+            1385,
+            1512
+          ],
+          [
+            1725,
+            1512
+          ],
+          [
+            1725,
+            1782
+          ],
+          [
+            1385,
+            1782
+          ]
+        ]
+      }
+    ],
     "metalPlates": {
       "gold": "poc/templates/cat-collar-metal-front-a/front-a-gold.png",
       "silver": "poc/templates/cat-collar-metal-front-a/front-a-silver.png",

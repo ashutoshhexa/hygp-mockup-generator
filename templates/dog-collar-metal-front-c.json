@@ -4455,7 +4455,35 @@
         }
       }
     ],
-    "engravings": [],
+    "engravings": [
+      {
+        "type": "engrave",
+        "name": "Engraving plate",
+        "slot": "collar",
+        "content": [
+          620,
+          500
+        ],
+        "plate": [
+          [
+            1372,
+            1518
+          ],
+          [
+            1682,
+            1518
+          ],
+          [
+            1682,
+            1768
+          ],
+          [
+            1372,
+            1768
+          ]
+        ]
+      }
+    ],
     "metalPlates": {
       "gold": "poc/templates/dog-collar-metal-front/c-gold.png",
       "silver": "poc/templates/dog-collar-metal-front/c-silver.png",
